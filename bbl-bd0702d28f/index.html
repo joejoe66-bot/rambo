@@ -43,8 +43,8 @@
 <!-- 載入唔到（例如 iPhone 擋咗 Google 登入） -->
 <div class="screen static" id="help">
   <img src="icon-192.png" alt="">
-  <b>要先登入 Google</b>
-  <p>如果一直停喺呢度，撳下面個掣喺 Google 頁面登入，之後再返嚟就得。</p>
+  <b>打開緊 Google 頁面…</b>
+  <p>如果要登入，登入一次之後就會記住。停咗喺度就撳下面個掣。</p>
   <a id="open" href="https://script.google.com/macros/s/AKfycbyYtBZC4qxv4MNZaAZG8o43TMOa1sBBG88lpmgpDtcaG9lZ-3Zj7YyCpXmaC3BVoFTG/exec">打開 Buy Buy Love</a>
 </div>
 
@@ -66,12 +66,17 @@
   }
   // App 載入成功會傳 'bbl-ready'
   addEventListener('message', function (e) { if (e.data === 'bbl-ready') ready(); });
-  // 12 秒都收唔到：可能要登入，顯示個 app 同埋登入提示
-  setTimeout(function () {
-    if (ok) return;
-    $('app').classList.add('on'); $('splash').style.display = 'none';
-    if (navigator.onLine) $('help').style.display = 'flex';
-  }, 12000);
+  // iPhone 主畫面 app 唔俾框入面嘅 Google 登入用 cookie：
+  // 框載入完幾秒都未收到 'bbl-ready'，就成個畫面轉去 Google 頁面（喺嗰度登入一次之後就記住）
+  var EXEC = $('app').src, gone = false;
+  function goTop(){
+    if (ok || gone || !navigator.onLine) return;
+    gone = true;
+    $('splash').style.display = 'none'; $('help').style.display = 'flex';
+    location.replace(EXEC);
+  }
+  $('app').addEventListener('load', function () { setTimeout(goTop, 6000); });
+  setTimeout(goTop, 15000);
   function checkOnline(){ $('offline').style.display = navigator.onLine ? 'none' : 'flex'; }
   addEventListener('online', function () { location.reload(); });
   addEventListener('offline', checkOnline);
