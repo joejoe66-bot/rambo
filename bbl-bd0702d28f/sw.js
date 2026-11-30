@@ -1,5 +1,5 @@
 // Buy Buy Love PWA：外殼檔案先用網絡，失敗先用快取；App 本身（Google）唔經快取
-const CACHE = 'bbl-v3';
+const CACHE = 'bbl-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

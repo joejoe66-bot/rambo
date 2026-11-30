@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<title>Buy Buy Love</title>
 <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<title>Buy Buy Love</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,73 +14,1397 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Buy Buy Love">
 <style>
-  :root{--bg:#F6F5F2;--text:#1D1C1A;--text-2:#6B6763;--accent:#D9566F;--accent-ink:#fff}
-  @media (prefers-color-scheme: dark){:root{--bg:#121211;--text:#F3F1EE;--text-2:#A8A39D;--accent:#EF7590;--accent-ink:#1A0E11}}
-  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
-  body{padding-top:env(safe-area-inset-top);box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC",sans-serif}
-  iframe{border:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
-  iframe.on{opacity:1}
-  .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;
-    background:var(--bg);color:var(--text);text-align:center;padding:24px;transition:opacity .35s}
-  .screen.hide{opacity:0;pointer-events:none}
-  .screen img{width:84px;height:84px;border-radius:22px;animation:breathe 1.6s ease-in-out infinite}
-  .screen b{font-size:18px}
-  .screen p{margin:0;color:var(--text-2);font-size:15px;max-width:280px}
-  .screen a,.screen button{margin-top:6px;background:var(--accent);color:var(--accent-ink);border:0;text-decoration:none;font:inherit;font-weight:650;padding:13px 26px;border-radius:14px;font-size:16px}
-  .screen.static img{animation:none}
-  #help,#offline{display:none}
-  @keyframes breathe{50%{transform:scale(.94);opacity:.85}}
-  @media (prefers-reduced-motion: reduce){.screen img{animation:none}}
+/* ================= Design tokens ================= */
+:root{
+  --bg:#F6F5F2; --surface:#FFFFFF; --surface-2:#F1EFEB; --elev:rgba(255,255,255,.72);
+  --text:#1D1C1A; --text-2:#6B6763; --text-3:#A19C96;
+  --line:rgba(29,28,26,.08); --line-2:rgba(29,28,26,.14);
+  --accent:#D9566F; --accent-ink:#FFFFFF; --accent-soft:#FBEAEE; --accent-deep:#7E2238;
+  --blue-soft:#E8EEF8; --blue-ink:#3D5E95;
+  --ok:#3E8E63; --ok-soft:#E5F2EA; --warn:#B7791F; --warn-soft:#FBF1DE; --bad:#C2412D; --bad-soft:#FBE7E3;
+  --radius:18px; --radius-s:12px;
+  --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(0,0,0,.05);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.14);
+  --ease:cubic-bezier(.32,.72,0,1);          /* iOS sheet curve */
+  --spring:cubic-bezier(.34,1.4,.64,1);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121211; --surface:#1C1C1A; --surface-2:#262523; --elev:rgba(28,28,26,.72);
+    --text:#F3F1EE; --text-2:#A8A39D; --text-3:#6F6B66;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14);
+    --accent:#EF7590; --accent-ink:#1A0E11; --accent-soft:#3A2228; --accent-deep:#FAD3DC;
+    --blue-soft:#22293A; --blue-ink:#9DB6E3;
+    --ok:#6CC490; --ok-soft:#1E3127; --warn:#E3B05A; --warn-soft:#3A2F1C; --bad:#F08A78; --bad-soft:#3D221D;
+    --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 10px 40px rgba(0,0,0,.5);
+  }
+}
+
+/* ================= Base ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html.lock, html.lock body{overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:var(--text-2)} .faint{color:var(--text-3)}
+.tap{transition:transform .18s var(--ease), background-color .2s}
+.tap:active{transform:scale(.97)}
+
+/* ================= Layout ================= */
+.app{display:block}
+.side{display:none}
+main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
+
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;height:52px;margin:0 -16px;padding:0 12px 0 16px;
+  background:transparent;transition:background-color .25s, box-shadow .25s}
+.topbar.scrolled{background:var(--elev);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--line-2)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px}
+.topbar .ctitle{position:absolute;left:50%;transform:translate(-50%,6px);opacity:0;font-weight:600;font-size:16px;transition:opacity .2s, transform .25s var(--ease);pointer-events:none}
+.topbar.scrolled .ctitle{opacity:1;transform:translate(-50%,0)}
+.topbar.scrolled .brand{opacity:0}
+.topbar .sp{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
+.icon-btn:hover{background:var(--surface-2)}
+.icon-btn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.view{display:none}
+.view.on{display:block;animation:viewIn .35s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+
+.lt{font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.sub{color:var(--text-2);font-size:15px;margin-bottom:18px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 10px}
+.sec-h h2{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.link{color:var(--accent);font-size:15px;font-weight:500}
+
+/* bottom tab bar (floating glass) */
+.tabbar{position:fixed;z-index:40;left:50%;bottom:calc(12px + var(--safe-b));transform:translateX(-50%);
+  display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--elev);
+  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:var(--shadow-lg), inset 0 0 0 .5px var(--line-2)}
+.tabbar button{position:relative;z-index:1;width:72px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11px;font-weight:550;color:var(--text-2);transition:color .25s}
+.tabbar button.on{color:var(--accent)}
+.tabbar .ind{position:absolute;z-index:0;top:6px;height:52px;border-radius:999px;background:var(--accent-soft);transition:left .45s var(--spring), width .45s var(--spring)}
+
+.fab{position:fixed;z-index:39;right:18px;bottom:calc(84px + var(--safe-b));height:56px;min-width:56px;padding:0 16px;border-radius:999px;
+  background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;
+  box-shadow:0 8px 24px rgba(217,86,111,.35);transition:transform .3s var(--spring), box-shadow .2s}
+.fab:active{transform:scale(.92)}
+.fab .lbl{display:none}
+
+/* iPad / desktop: sidebar */
+@media (min-width: 820px){
+  .app{padding-left:248px;min-height:100vh}
+  .side{display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:0;bottom:0;width:248px;z-index:35;padding:22px 14px;border-right:.5px solid var(--line-2);background:var(--surface)}
+  .side .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 10px 22px}
+  .side button.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:550;color:var(--text-2);text-align:left}
+  .side button.nav:hover{background:var(--surface-2)}
+  .side button.nav.on{background:var(--accent-soft);color:var(--accent)}
+  .side .sp{flex:1}
+  .side .who-me{font-size:13px;color:var(--text-3);padding:0 12px}
+  main{padding:0 40px 60px;width:100%}
+  .topbar{margin:0 -40px;padding:0 28px 0 40px}
+  .topbar .brand{display:none}
+  .tabbar{display:none}
+  .fab{bottom:28px;right:32px}
+  .fab .lbl{display:inline}
+  .lt{font-size:36px;margin-top:14px}
+}
+
+/* ================= Components ================= */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.group{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+.searchbar{display:flex;gap:10px;align-items:center}
+.field-search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:14px;background:var(--surface-2);color:var(--text-3)}
+.field-search input{flex:1;border:0;background:transparent;outline:none;font-size:16px;color:var(--text);min-width:0}
+.field-search input::placeholder{color:var(--text-3)}
+.cam-btn{width:46px;height:46px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;color:var(--text)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{padding:14px 14px 13px}
+.stat .k{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.stat .v{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.stat.hero{background:var(--text);color:var(--bg)}
+.stat.hero .k{color:inherit;opacity:.65}
+@media (max-width:430px){ .stats,.sup-sum{gap:8px} .stat{padding:12px 11px} .stat .v{font-size:16px} .stat .k{font-size:11.5px} }
+
+/* rows */
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;position:relative;
+  animation:rowIn .4s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms);transition:background-color .15s}
+.row:active{background:var(--surface-2)}
+.row + .row::before{content:"";position:absolute;top:0;left:70px;right:0;height:.5px;background:var(--line-2)}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dbox{width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.05}
+.dbox b{font-size:17px;font-weight:700}
+.dbox span{font-size:10.5px;color:var(--text-2)}
+.rmid{flex:1;min-width:0}
+.rmid .t{font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmid .s{font-size:13px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ramt{font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chev{color:var(--text-3);width:16px;height:16px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 .5px var(--line-2);
+  font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:transform .18s var(--ease), background-color .2s, color .2s}
+.chip:active{transform:scale(.95)}
+.chip i{font-style:normal;color:var(--text-3);font-size:12px}
+.chip.on{background:var(--text);color:var(--bg);box-shadow:none}
+.chip.on i{color:inherit;opacity:.6}
+
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--text-2)}
+.tag.sifu{background:var(--blue-soft);color:var(--blue-ink)}
+.tag.karen{background:var(--accent-soft);color:var(--accent)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.low{background:var(--warn-soft);color:var(--warn)} .tag.out{background:var(--bad-soft);color:var(--bad)}
+
+.month-h{position:sticky;top:52px;z-index:5;display:flex;justify-content:space-between;align-items:baseline;padding:18px 4px 8px;background:linear-gradient(var(--bg) 70%, transparent)}
+.month-h b{font-size:17px;font-weight:650}
+.month-h small{color:var(--text-2);font-size:13px;font-variant-numeric:tabular-nums}
+
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.select{height:40px;padding:0 34px 0 14px;border-radius:12px;border:0;background:var(--surface-2);appearance:none;-webkit-appearance:none;font-size:15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:16px}
+
+/* product (search) */
+.prod{padding:16px;margin-bottom:12px;animation:rowIn .4s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
+.prod .n{font-size:17px;font-weight:650}
+.facts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:13px;color:var(--text-2)}
+.facts b{color:var(--text);font-weight:600}
+.facts .low b{color:var(--ok)}
+.hist{margin-top:12px;border-top:.5px solid var(--line-2)}
+.hrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--line);cursor:pointer;font-size:14px}
+.hrow:last-child{border-bottom:0}
+.hrow .d{font-weight:550} .hrow .shop{font-size:12.5px;color:var(--text-2)}
+.hrow .q{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap;color:var(--text-2);font-size:13px}
+.hrow .p{text-align:right;font-weight:620;font-variant-numeric:tabular-nums;min-width:78px}
+.hrow .p s{display:block;font-weight:400;font-size:12px;color:var(--text-3)}
+.remarks{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--text-2)}
+.ai{padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.ai .h{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text-2)}
+.ai .h b{color:var(--text)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--text-2);font-size:15px}
+.empty svg{width:84px;height:84px;display:block;margin:0 auto 10px}
+.empty .btn{margin-top:14px}
+
+/* skeleton */
+.sk{background:linear-gradient(90deg,var(--surface-2) 25%,var(--line) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:sh 1.3s infinite;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* buttons */
+.btn{height:48px;padding:0 20px;border-radius:14px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--surface-2);color:var(--text);transition:transform .18s var(--ease), opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.dark{background:var(--text);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;color:var(--bad)}
+.btn.sm{height:36px;padding:0 14px;font-size:14px;border-radius:11px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+/* ================= Sheets (bottom sheet on phone, dialog on iPad) ================= */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;
+  background:rgba(0,0,0,0);transition:background-color .35s, visibility 0s .45s}
+.sheet.open{visibility:visible;background:rgba(0,0,0,.32);transition:background-color .35s}
+.sheet-panel{width:100%;max-height:92vh;display:flex;flex-direction:column;background:var(--bg);border-radius:22px 22px 0 0;
+  transform:translateY(100%);transition:transform .48s var(--ease);box-shadow:var(--shadow-lg)}
+.sheet.open .sheet-panel{transform:none}
+.sheet-drag{touch-action:none;padding:8px 16px 4px;cursor:grab}
+.grabber{width:38px;height:5px;border-radius:3px;background:var(--line-2);margin:0 auto 8px}
+.sheet-head{display:flex;align-items:center;gap:10px;min-height:40px}
+.sheet-head h3{flex:1;font-size:18px;font-weight:650}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 16px;flex:1;overscroll-behavior:contain}
+.sheet-body:last-child{padding-bottom:calc(28px + var(--safe-b))}
+.sheet-foot{display:flex;gap:10px;padding:12px 16px calc(12px + var(--safe-b));border-top:.5px solid var(--line-2);background:var(--bg)}
+.sheet-foot .btn{flex:1}
+@media (min-width: 820px){
+  .sheet{align-items:center}
+  .sheet-panel{width:min(640px,92vw);max-height:86vh;border-radius:24px;transform:translateY(24px) scale(.96);opacity:0;transition:transform .4s var(--ease), opacity .25s}
+  .sheet.wide .sheet-panel{width:min(780px,92vw)}
+  .sheet.open .sheet-panel{transform:none;opacity:1}
+  .grabber{display:none}
+  .sheet-drag{padding:16px 20px 4px;cursor:default}
+  .sheet-body{padding:8px 20px 20px}
+  .sheet-foot{padding:14px 20px;border-radius:0 0 24px 24px}
+}
+
+/* forms */
+.fgroup{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.frow{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;position:relative}
+.frow + .frow::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--line-2)}
+.frow label{width:84px;flex:none;font-size:15px;color:var(--text-2)}
+.frow input,.frow textarea,.frow select{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:16px;padding:14px 0;text-align:right}
+.frow textarea{text-align:left;resize:vertical;min-height:72px;padding:12px 0}
+.frow.col{flex-direction:column;align-items:stretch;gap:0;padding-top:10px}
+.frow.col label{width:auto}
+.flabel{font-size:13px;color:var(--text-2);margin:16px 6px 8px;display:flex;justify-content:space-between;align-items:center}
+
+.icard{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:12px;margin-bottom:10px;animation:rowIn .35s var(--ease) both}
+.icard-h{display:flex;gap:8px;align-items:center}
+.icard-h input{flex:1;min-width:0;height:42px;border:0;outline:none;background:var(--surface-2);border-radius:11px;padding:0 12px;font-size:16px;font-weight:550}
+.igrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.igrid label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--text-2);padding-left:2px}
+.igrid input{color:var(--text);height:40px;border:0;outline:none;background:var(--surface-2);border-radius:10px;padding:0 10px;font-size:16px;width:100%;min-width:0}
+.igrid .w2{grid-column:span 2}
+.igrid input:focus,.icard-h input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+.stepper{display:flex;align-items:center;gap:4px;margin-left:auto}
+.stepper button{width:34px;height:34px;border-radius:10px;background:var(--surface-2);font-size:18px;font-weight:600}
+.stepper output{min-width:32px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+.preview-line{padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:550;margin-bottom:14px}
+
+/* detail */
+.dhead{text-align:center;padding:4px 0 16px}
+.dhead .amt{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dhead .meta{color:var(--text-2);font-size:14px;margin-top:4px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.ditem{padding:12px 14px}
+.ditem + .ditem{border-top:.5px solid var(--line-2)}
+.ditem .t{font-weight:580}
+.ditem .line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:13.5px;color:var(--text-2)}
+.ditem .who{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ditem .p{font-weight:620;color:var(--text);font-variant-numeric:tabular-nums}
+.ditem .p s{color:var(--text-3);font-weight:400;margin-right:6px}
+.note{padding:12px 14px;font-size:14px;color:var(--text-2);white-space:pre-wrap}
+
+/* ================= Colour families (shop avatars / pills) ================= */
+.c0{--c-bg:#E1F5EE;--c-ink:#085041;--c-mid:#5DCAA5}
+.c1{--c-bg:#FAEEDA;--c-ink:#633806;--c-mid:#EF9F27}
+.c2{--c-bg:#EEEDFE;--c-ink:#3C3489;--c-mid:#AFA9EC}
+.c3{--c-bg:#FAECE7;--c-ink:#712B13;--c-mid:#F0997B}
+.c4{--c-bg:#E6F1FB;--c-ink:#0C447C;--c-mid:#85B7EB}
+.c5{--c-bg:#FBEAF0;--c-ink:#72243E;--c-mid:#ED93B1}
+.c6{--c-bg:#EAF3DE;--c-ink:#27500A;--c-mid:#97C459}
+.cx{--c-bg:var(--surface-2);--c-ink:var(--text-2);--c-mid:var(--line-2)}
+@media (prefers-color-scheme: dark){
+  .c0{--c-bg:#0B3D31;--c-ink:#9FE1CB;--c-mid:#1D9E75}
+  .c1{--c-bg:#47300B;--c-ink:#FAC775;--c-mid:#BA7517}
+  .c2{--c-bg:#2C2766;--c-ink:#CECBF6;--c-mid:#7F77DD}
+  .c3{--c-bg:#4F2212;--c-ink:#F5C4B3;--c-mid:#D85A30}
+  .c4{--c-bg:#0C335C;--c-ink:#B5D4F4;--c-mid:#378ADD}
+  .c5{--c-bg:#56203A;--c-ink:#F4C0D1;--c-mid:#D4537E}
+  .c6{--c-bg:#203F0B;--c-ink:#C0DD97;--c-mid:#639922}
+}
+.av{width:44px;height:44px;border-radius:12px;background:var(--c-bg);color:var(--c-ink);display:grid;place-items:center;font-weight:650;font-size:17px;flex:none}
+.pill-ic{width:46px;height:46px;border-radius:50%;background:var(--c-bg);color:var(--c-ink);display:grid;place-items:center;flex:none}
+.pill-ic svg{width:22px;height:22px}
+.pill-ic.big{width:64px;height:64px;margin:0 auto 10px}
+.pill-ic.big svg{width:30px;height:30px}
+
+/* month card */
+.mcard{margin-top:16px;padding:16px 18px 12px;border-radius:var(--radius);background:var(--accent-soft);color:var(--accent)}
+.mcard .k{font-size:13px;font-weight:550}
+.mcard .v{font-size:32px;font-weight:700;letter-spacing:-.02em;color:var(--accent-deep);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.mcard .d{font-size:13px;margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:70px;margin-top:14px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bars i{display:block;width:100%;height:0;min-height:3px;border-radius:6px;background:var(--accent);opacity:.28;transition:height .9s var(--spring)}
+.bars div.cur i{opacity:1}
+.bars span{font-size:11px;opacity:.8}
+.share{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden}
+.share i{display:block;width:0;background:var(--c-mid);transition:width 1s var(--ease)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c-mid)}
+.legend b{color:var(--text);font-weight:600}
+
+/* alerts */
+.alert{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:14px;margin-top:10px;animation:rowIn .4s var(--ease) both}
+.alert.out{background:var(--bad-soft);color:var(--bad)}
+.alert .t{flex:1;min-width:0}
+.alert .t b{font-weight:650}
+.alert button{font-weight:650;color:inherit;padding:6px 12px;border-radius:10px;background:color-mix(in srgb, currentColor 14%, transparent)}
+.colors{display:flex;gap:10px;padding:12px 0}
+.colors button{width:34px;height:34px;border-radius:50%;background:var(--c-mid);box-shadow:inset 0 0 0 2px var(--bg);outline:2px solid transparent;transition:outline-color .2s, transform .2s var(--spring)}
+.colors button.on{outline-color:var(--c-mid);transform:scale(1.08)}
+
+/* supplement photos */
+.sup-thumb{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;background:var(--surface-2)}
+.sup-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.stack{display:flex}
+.stack > *{margin-right:-8px;box-shadow:0 0 0 2px var(--surface);border-radius:50%}
+.stack > .sup-thumb{border-radius:50%}
+.stack + b{margin-left:14px}
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gph{flex:none;width:min(72%,300px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--surface-2);scroll-snap-align:center;cursor:zoom-in}
+.gallery .gph:only-child{width:min(100%,340px);margin:0 auto}
+.gph img{width:100%;height:100%;object-fit:cover;display:block;animation:fadeIn .3s}
+.gph .sk,.fph .sk{display:block;width:100%;height:100%;border-radius:0}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.fph{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--surface-2);animation:rowIn .3s var(--ease) both}
+.fph img{width:100%;height:100%;object-fit:cover;display:block}
+.fph button{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.fph button svg{width:14px;height:14px;stroke-width:2.4}
+.fph em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:6px}
+.fph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text-2);font-size:13px;box-shadow:inset 0 0 0 1.5px var(--line-2);background:transparent}
+.fph.add svg{position:static;width:24px;height:24px}
+.frow .val{margin-left:auto;text-align:right;padding:12px 0;font-size:15px}
+#viewer{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.88);cursor:zoom-out;padding:20px}
+#viewer.show{display:flex;animation:fadeIn .2s}
+#viewer img{max-width:100%;max-height:100%;border-radius:12px;animation:pop .35s var(--spring)}
+
+/* ================= Supplements ================= */
+.sup-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.today{padding:14px 14px 6px}
+.today-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.today-h .bar{flex:1;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.today-h .bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--ok);transition:width .6s var(--ease)}
+.slot-h{font-size:12.5px;color:var(--text-3);font-weight:600;letter-spacing:.04em;margin:12px 2px 2px}
+.take{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer;border-bottom:.5px solid var(--line)}
+.take:last-child{border-bottom:0}
+.take .ck{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.8px var(--line-2);display:grid;place-items:center;flex:none;transition:background-color .25s, box-shadow .25s}
+.take .ck svg{width:16px;height:16px;stroke:var(--accent-ink);stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s var(--ease) .05s}
+.take.done .ck{background:var(--ok);box-shadow:none;animation:pop .35s var(--spring)}
+.take.done .ck svg{stroke-dashoffset:0;stroke:#fff}
+.take.done .nm{color:var(--text-3);text-decoration:line-through}
+.take .nm{flex:1;font-weight:540;transition:color .2s}
+.take .dose{font-size:13px;color:var(--text-2)}
+@keyframes pop{50%{transform:scale(1.18)}}
+
+.sup-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:600px){.sup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1180px){.sup-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scard{display:flex;gap:14px;align-items:center;padding:14px;cursor:pointer;animation:rowIn .4s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms);transition:transform .18s var(--ease)}
+.scard:active{transform:scale(.98)}
+.scard.paused{opacity:.6}
+.ring{position:relative;width:58px;height:58px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:var(--surface-2)}
+.ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease)}
+.ring.low .fg{stroke:var(--warn)} .ring.out .fg{stroke:var(--bad)} .ring.paused .fg{stroke:var(--text-3)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .c b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ring .c span{font-size:9.5px;color:var(--text-2);margin-top:2px}
+.ring.sm{width:50px;height:50px}
+.ring.sm circle{stroke-width:5}
+.ring.sm .c b{font-size:14px}
+.ring.big{width:120px;height:120px;margin:0 auto}
+.ring.big circle{stroke-width:9}
+.ring.big .c b{font-size:32px} .ring.big .c span{font-size:12px}
+.scard .info{flex:1;min-width:0}
+.scard .nm{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .br{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .pr{display:flex;align-items:baseline;gap:8px;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scard .pr b{font-size:16px;font-weight:700;color:var(--text)}
+.scard .pr s{font-size:12.5px;color:var(--text-2);text-decoration-thickness:1.5px}
+.scard .ln .tag{height:22px;padding:0 8px;font-size:12px}
+.tag.solid{background:var(--text);color:var(--bg)}
+.scard .tag.sifu,.sd-tags .tag.sifu{background:var(--blue-ink);color:#fff}
+.scard .tag.karen,.sd-tags .tag.karen{background:var(--accent);color:#fff}
+.scard .ln{font-size:13px;color:var(--text-2);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:14px 6px}
+.kv div b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.kv div span{font-size:12px;color:var(--text-2)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.recount{display:none;gap:8px;margin-top:10px}
+.recount.on{display:flex}
+.recount input{flex:1;height:48px;border:0;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);padding:0 14px;font-size:16px;outline:none}
+
+.home-grid{display:block}
+@media (min-width:1100px){
+  .home-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+}
+.supnote{padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.supnote .top{display:flex;align-items:center;gap:10px}
+.supnote .top b{flex:1}
+.supnote .lowrow{display:flex;justify-content:space-between;font-size:14px}
+
+/* AI thinking + toast */
+#thinking{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#thinking.show{display:flex;animation:fadeIn .25s}
+#thinking .box{background:var(--surface);border-radius:24px;padding:22px;width:min(300px,82vw);text-align:center;box-shadow:var(--shadow-lg);animation:pop .4s var(--spring)}
+#thinking img{width:100%;max-height:180px;object-fit:cover;border-radius:14px;display:none;margin-bottom:14px}
+#thinking .dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+#thinking .dots i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:bounce 1s infinite}
+#thinking .dots i:nth-child(2){animation-delay:.15s} #thinking .dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-7px);opacity:1}}
+@keyframes fadeIn{from{opacity:0}}
+.toast{position:fixed;z-index:90;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);max-width:88vw;
+  padding:11px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-size:14px;font-weight:550;box-shadow:var(--shadow-lg);
+  transition:transform .45s var(--spring);pointer-events:none;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.burst{position:fixed;z-index:95;pointer-events:none;color:var(--accent);font-size:14px;animation:burst .9s var(--ease) forwards}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}
+}
+/* 密碼畫面 */
+#lock{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;background:var(--bg);text-align:center}
+#lock.on{display:flex}
+#lock img{width:84px;height:84px;border-radius:22px}
+#lock b{font-size:22px}
+#lock p{margin:0;color:var(--text-2);font-size:14.5px}
+#lock input{width:100%;max-width:300px;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--text);font-size:18px;text-align:center;outline:none}
+#lock button{width:100%;max-width:300px;height:50px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;font-size:16px}
+#lock .err{color:var(--bad);font-size:14px;min-height:20px}
 </style>
 </head>
 <body>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbyYtBZC4qxv4MNZaAZG8o43TMOa1sBBG88lpmgpDtcaG9lZ-3Zj7YyCpXmaC3BVoFTG/exec" allow="camera; clipboard-write"></iframe>
-
-<!-- 開啟中 -->
-<div class="screen" id="splash"><img src="icon-192.png" alt=""><b>Buy Buy Love</b></div>
-
-<!-- 載入唔到（例如 iPhone 擋咗 Google 登入） -->
-<div class="screen static" id="help">
+<div id="lock">
   <img src="icon-192.png" alt="">
-  <b>打開緊 Google 頁面…</b>
-  <p>如果要登入，登入一次之後就會記住。停咗喺度就撳下面個掣。</p>
-  <a id="open" href="https://script.google.com/macros/s/AKfycbyYtBZC4qxv4MNZaAZG8o43TMOa1sBBG88lpmgpDtcaG9lZ-3Zj7YyCpXmaC3BVoFTG/exec">打開 Buy Buy Love</a>
+  <b>Buy Buy Love</b>
+  <p>輸入密碼開始用（只需輸入一次）</p>
+  <input id="lockPw" type="password" autocomplete="current-password" placeholder="密碼" onkeydown="if(event.key==='Enter')unlock()">
+  <button onclick="unlock()">開始</button>
+  <div class="err" id="lockErr"></div>
+</div>
+<div class="app">
+
+  <!-- iPad / desktop sidebar -->
+  <aside class="side">
+    <div class="brand"><span id="logoSide"></span>Buy Buy Love</div>
+    <button class="nav" data-v="vHome" onclick="switchView('vHome')"><svg class="i"><use href="#ic-home"/></svg>首頁</button>
+    <button class="nav" data-v="vSearch" onclick="goSearch(true)"><svg class="i"><use href="#ic-search"/></svg>搜尋</button>
+    <button class="nav" data-v="vAll" onclick="switchView('vAll')"><svg class="i"><use href="#ic-list"/></svg>紀錄</button>
+    <button class="nav" data-v="vSup" onclick="switchView('vSup')"><svg class="i"><use href="#ic-pill"/></svg>補充品</button>
+  </aside>
+
+  <main>
+    <header class="topbar" id="topbar">
+      <div class="brand"><span id="logoTop"></span>Buy Buy Love</div>
+      <div class="ctitle" id="ctitle"></div>
+      <div class="sp"></div>
+      <button class="icon-btn" id="camTop" aria-label="影相搵貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+      <button class="icon-btn" id="refreshBtn" aria-label="重新整理" onclick="refreshAll()"><svg class="i"><use href="#ic-refresh"/></svg></button>
+    </header>
+
+    <!-- 首頁 -->
+    <section class="view on" id="vHome" data-title="首頁">
+      <h1 class="lt">首頁</h1>
+      <p class="sub" id="hiSub"></p>
+
+      <div class="searchbar">
+        <div class="field-search tap" onclick="goSearch(true)"><svg class="i" style="width:18px;height:18px"><use href="#ic-search"/></svg><span>搵貨品，例如 DHA、酵素…</span></div>
+        <button class="cam-btn tap" aria-label="影相搵貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+      </div>
+
+      <div class="mcard">
+        <div class="k" id="mLabel">本月支出</div>
+        <div class="v" id="mVal"><span class="sk" style="display:inline-block;width:150px;height:28px"></span></div>
+        <div class="d" id="mDiff">&nbsp;</div>
+        <div class="bars" id="mBars"></div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat"><div class="k" id="kYear">今年支出</div><div class="v" id="sYear">–</div></div>
+        <div class="card stat"><div class="k">紀錄總數</div><div class="v" id="sCount">–</div></div>
+        <div class="card stat"><div class="k">最常去</div><div class="v" id="sShop">–</div></div>
+      </div>
+
+      <div class="home-grid">
+        <div>
+          <div class="sec-h"><h2>最近購買</h2><button class="link" onclick="switchView('vAll')">全部</button></div>
+          <div class="group" id="recent"></div>
+        </div>
+        <div>
+          <div id="homeSup"></div>
+          <div class="sec-h"><h2>今年邊間買得最多</h2></div>
+          <div class="card" style="padding:16px"><div class="share" id="shareBar"></div><div class="legend" id="shareLegend"></div></div>
+          <div class="sec-h"><h2>常買貨品</h2><span class="faint" style="font-size:13px">撳一下睇價錢紀錄</span></div>
+          <div class="chips" id="favs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 搜尋 -->
+    <section class="view" id="vSearch" data-title="搜尋">
+      <h1 class="lt">搜尋</h1>
+      <p class="sub">以貨品為單位，睇返幾時買、喺邊買、幾多錢</p>
+      <div class="searchbar" style="margin-bottom:16px">
+        <label class="field-search"><svg class="i" style="width:18px;height:18px"><use href="#ic-search"/></svg>
+          <input id="q" type="search" placeholder="貨品、店舖、備註…" oninput="aiResult=null;renderSearch()" autocomplete="off">
+          <button class="icon-btn" id="qClear" style="width:28px;height:28px;display:none" aria-label="清除" onclick="clearSearch()"><svg class="i" style="width:16px;height:16px"><use href="#ic-x"/></svg></button>
+        </label>
+        <button class="cam-btn tap" aria-label="影相搵貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+      </div>
+      <div id="aiBox"></div>
+      <div id="sResults"></div>
+    </section>
+
+    <!-- 全部紀錄 -->
+    <section class="view" id="vAll" data-title="紀錄">
+      <h1 class="lt">紀錄</h1>
+      <p class="sub" id="allSub">按月份分組</p>
+      <div class="filters">
+        <div class="chips scroll" id="yearChips"></div>
+        <div><select class="select" id="fShop" onchange="renderAll()"></select></div>
+      </div>
+      <div id="allList"></div>
+    </section>
+
+    <!-- 補充品 -->
+    <section class="view" id="vSup" data-title="補充品">
+      <h1 class="lt">補充品</h1>
+      <p class="sub" id="supSub">每日自動計剩幾多粒、仲食得幾耐</p>
+      <div id="supBody"></div>
+    </section>
+  </main>
 </div>
 
-<!-- 冇網絡 -->
-<div class="screen static" id="offline">
-  <img src="icon-192.png" alt="">
-  <b>未連線</b>
-  <p>Buy Buy Love 要上網先讀到紀錄，連返網絡之後再試。</p>
-  <button onclick="location.reload()">再試一次</button>
+<!-- phone tab bar -->
+<nav class="tabbar" id="tabbar">
+  <span class="ind" id="ind"></span>
+  <button data-v="vHome" onclick="switchView('vHome')"><svg class="i"><use href="#ic-home"/></svg>首頁</button>
+  <button data-v="vSearch" onclick="goSearch(true)"><svg class="i"><use href="#ic-search"/></svg>搜尋</button>
+  <button data-v="vAll" onclick="switchView('vAll')"><svg class="i"><use href="#ic-list"/></svg>紀錄</button>
+  <button data-v="vSup" onclick="switchView('vSup')"><svg class="i"><use href="#ic-pill"/></svg>補充品</button>
+</nav>
+<button class="fab" id="fab" onclick="fabAction(event)" aria-label="新增"><svg class="i"><use href="#ic-plus"/></svg><span class="lbl" id="fabLbl">新增紀錄</span></button>
+
+<!-- 紀錄詳情 -->
+<div class="sheet" id="detail" role="dialog" aria-modal="true">
+  <div class="sheet-panel">
+    <div class="sheet-drag"><div class="grabber"></div><div class="sheet-head"><h3>購買紀錄</h3><button class="icon-btn" onclick="closeSheet('detail')" aria-label="關閉"><svg class="i"><use href="#ic-x"/></svg></button></div></div>
+    <div class="sheet-body" id="detailBody"></div>
+    <div class="sheet-foot" id="detailFoot"></div>
+  </div>
 </div>
+
+<!-- 新增 / 編輯 紀錄 -->
+<div class="sheet wide" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet-panel">
+    <div class="sheet-drag"><div class="grabber"></div>
+      <div class="sheet-head"><h3 id="formTitle">新增紀錄</h3>
+        <button class="btn sm" onclick="pickPhoto('receipt')"><svg class="i" style="width:18px;height:18px"><use href="#ic-camera"/></svg>影收據</button>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div class="fgroup">
+        <div class="frow"><label>日期</label><input type="date" id="fDate"></div>
+        <div class="frow"><label>店舖</label><input id="fShopIn" list="shopList" placeholder="例：屈臣氏" autocomplete="off"><datalist id="shopList"></datalist></div>
+      </div>
+      <div class="flabel"><span>貨品</span><button class="link" onclick="addItemRow()">＋ 加一項</button></div>
+      <div id="itemRows"></div>
+      <div class="flabel"><span>合共價錢</span><button class="link" onclick="autoTotal()">自動計算</button></div>
+      <div class="fgroup">
+        <div class="frow col"><textarea id="fTotal" rows="2" placeholder="例：HK$4,920.00" style="min-height:52px"></textarea></div>
+      </div>
+      <p class="faint" style="font-size:12.5px;margin:-6px 6px 6px">自動計算 = Σ(總數量 × 折實價)；淨係入數字會自動加 HK$。</p>
+      <div class="flabel"><span>備註</span></div>
+      <div class="fgroup"><div class="frow col"><textarea id="fRemark" placeholder="例：會員日 9 折、幫 Ms Kwan 代買…"></textarea></div></div>
+    </div>
+    <div class="sheet-foot"><button class="btn" onclick="closeSheet('modal')">取消</button><button class="btn primary" id="saveBtn" onclick="save(event)">儲存</button></div>
+  </div>
+</div>
+
+<!-- 補充品 詳情 -->
+<div class="sheet" id="supDetail" role="dialog" aria-modal="true">
+  <div class="sheet-panel">
+    <div class="sheet-drag"><div class="grabber"></div><div class="sheet-head"><h3 id="sdTitle">補充品</h3><button class="icon-btn" onclick="closeSheet('supDetail')" aria-label="關閉"><svg class="i"><use href="#ic-x"/></svg></button></div></div>
+    <div class="sheet-body" id="sdBody"></div>
+    <div class="sheet-foot" id="sdFoot"></div>
+  </div>
+</div>
+
+<!-- 補充品 表格 -->
+<div class="sheet wide" id="supForm" role="dialog" aria-modal="true">
+  <div class="sheet-panel">
+    <div class="sheet-drag"><div class="grabber"></div><div class="sheet-head"><h3 id="sfTitle">新增補充品</h3></div></div>
+    <div class="sheet-body">
+      <div class="flabel"><span>相片</span><span class="faint">可以影包裝、成分表、說明</span></div>
+      <div class="photo-grid" id="sPhotos"></div>
+      <div class="fgroup" style="margin-top:14px">
+        <div class="frow"><label>名稱</label><input id="sName" placeholder="例：魚油 Omega-3" autocomplete="off" oninput="supPreview();priceHint();if(!colorSel)renderColors()"></div>
+        <div class="frow"><label>品牌</label><input id="sBrand" placeholder="例：Nature Made" autocomplete="off"></div>
+      </div>
+      <div class="flabel"><span>份量</span></div>
+      <div class="fgroup">
+        <div class="frow"><label>每樽粒數</label><input id="sPer" inputmode="numeric" placeholder="例：60" oninput="supPreview()"></div>
+        <div class="frow"><label>每次食</label><div class="stepper"><button onclick="step('sDose',-1)" aria-label="減">−</button><output id="sDose">1</output><button onclick="step('sDose',1)" aria-label="加">＋</button></div><span class="muted" style="width:20px">粒</span></div>
+        <div class="frow"><label>每日食</label><div class="stepper"><button onclick="step('sTimes',-1)" aria-label="減">−</button><output id="sTimes">1</output><button onclick="step('sTimes',1)" aria-label="加">＋</button></div><span class="muted" style="width:20px">次</span></div>
+        <div class="frow"><label>存貨</label><input id="sStockNote" placeholder="例：2 樽、150 粒" autocomplete="off"></div>
+      </div>
+      <div class="preview-line" id="sPreview">–</div>
+      <div class="flabel"><span>屬於</span></div>
+      <div class="fgroup"><div class="frow col"><div class="seg" id="sOwner"></div></div></div>
+      <div class="flabel"><span>每樽價錢</span><button class="link" onclick="fillSupPrice()">用購買紀錄</button></div>
+      <div class="fgroup">
+        <div class="frow"><label>原價</label><input id="sPrice" placeholder="例：HK$357.81" autocomplete="off"></div>
+        <div class="frow"><label>折實價</label><input id="sDisc" placeholder="例：HK$268.36" autocomplete="off"></div>
+      </div>
+      <p class="faint" id="sPriceHint" style="font-size:12.5px;margin:-6px 6px 6px"></p>
+      <div class="flabel"><span>服用時間</span></div>
+      <div class="fgroup"><div class="frow col"><div class="seg" id="sSlots"></div></div></div>
+      <div class="flabel"><span>服用方法</span></div>
+      <div class="fgroup">
+        <div class="frow col"><div class="seg" id="sMethodChips"></div></div>
+        <div class="frow"><label>其他</label><input id="sMethod" placeholder="例：配暖水、同鈣片隔開兩個鐘" autocomplete="off" oninput="renderMethodChips()"></div>
+      </div>
+      <div class="flabel"><span>服用期</span></div>
+      <div class="fgroup">
+        <div class="frow"><label>開始日期</label><input type="date" id="sStart"></div>
+        <div class="frow"><label>食幾耐</label><input id="sPeriod" placeholder="例：3 個月、長期" autocomplete="off"></div>
+        <div class="frow col"><div class="seg" id="sStatus"></div></div>
+      </div>
+      <div class="flabel"><span>顏色</span></div>
+      <div class="fgroup"><div class="frow col"><div class="colors" id="sColors"></div></div></div>
+      <div class="flabel"><span>備註</span></div>
+      <div class="fgroup"><div class="frow col"><textarea id="sNote" placeholder="例：醫生建議、副作用、成分重點…"></textarea></div></div>
+    </div>
+    <div class="sheet-foot"><button class="btn" onclick="closeSheet('supForm')">取消</button><button class="btn primary" id="supSaveBtn" onclick="saveSupForm()">儲存</button></div>
+  </div>
+</div>
+
+<!-- 睇大相 -->
+<div id="viewer" onclick="this.classList.remove('show')"><img id="viewerImg" alt=""></div>
+<input type="file" id="supPhotoIn" accept="image/*" multiple hidden onchange="onSupPhotos(this)">
+
+<div id="thinking"><div class="box"><img id="preview" alt=""><div class="dots"><i></i><i></i><i></i></div><p id="thinkMsg">AI 識別中…</p></div></div>
+<input type="file" id="photoIn" accept="image/*" capture="environment" hidden onchange="onPhoto(this)">
+<div class="toast" id="toast"></div>
+
+<!-- icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></symbol>
+  <symbol id="ic-pill" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/></symbol>
+  <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
 
 <script>
-  var ok = false, $ = function (id) { return document.getElementById(id); };
-  function ready(){
-    ok = true;
-    $('app').classList.add('on');
-    $('splash').classList.add('hide'); $('help').style.display = 'none';
-    setTimeout(function () { $('splash').style.display = 'none'; }, 400);
+/* ================= state ================= */
+const ITEM_COLS = ['item','qty','sifu','karen','other','price','discount'];
+const ITEM_PH   = ['貨品名稱','總數量','SIFU','Karen','Other','原價','折實價'];
+const SLOTS = [['早','早上'],['午','中午'],['晚','晚上'],['睡前','睡前']];
+let RECORDS = [], ITEMS = [], SUPS = [], editing = null, aiResult = null, photoMode = 'search', yearSel = '', curView = 'vHome';
+let supEditing = null, supsLoaded = false;
+const $ = id => document.getElementById(id);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const API = 'https://script.google.com/macros/s/AKfycbxdIOCls-C1lH7sWoFE_Ew0tFtN1Jr_DYhsru4SspGfEXo6OEFPsJWv9nvBN_USHy2B/exec';
+const getKey = () => { try { return localStorage.getItem('bbl-key') || ''; } catch (e) { return ''; } };
+const setKey = k => { try { k ? localStorage.setItem('bbl-key', k) : localStorage.removeItem('bbl-key'); } catch (e) {} };
+const run = (fn, ...args) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, key: getKey() }) })
+  .then(r => r.json()).catch(() => { throw new Error('連唔到伺服器，請檢查網絡'); })
+  .then(j => { if (j.ok) return j.data; if (j.auth) { setKey(''); showLock('密碼唔啱，請再輸入'); } throw new Error(j.error || '出錯'); });
+function showLock(msg){ document.getElementById('lock').classList.add('on'); document.getElementById('lockErr').textContent = msg || ''; }
+function unlock(){
+  const v = document.getElementById('lockPw').value.trim();
+  if (!v) return;
+  setKey(v); document.getElementById('lock').classList.remove('on');
+  load(); loadSups();
+}
+
+/* logo: 細細個購物袋（保留原本嘅公仔，但用單色） */
+const BAG = s => `<svg viewBox="0 0 120 120" width="${s}" height="${s}"><path d="M40 42C40 16,80 16,80 42" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/><rect x="16" y="38" width="88" height="72" rx="22" fill="var(--accent)"/><ellipse cx="46" cy="70" rx="5.5" ry="7" fill="var(--accent-ink)"/><ellipse cx="74" cy="70" rx="5.5" ry="7" fill="var(--accent-ink)"/><path d="M52 86 Q60 92 68 86" fill="none" stroke="var(--accent-ink)" stroke-width="4" stroke-linecap="round"/></svg>`;
+$('logoSide').innerHTML = BAG(28); $('logoTop').innerHTML = BAG(22);
+
+/* ================= 日期 ================= */
+(function(){ const d = new Date(); $('hiSub').textContent = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 星期' + '日一二三四五六'[d.getDay()]; })();
+
+/* ================= load ================= */
+function skeletonRows(n){
+  let h = ''; for (let i = 0; i < n; i++) h += '<div class="row" style="--i:'+i+'"><div class="dbox sk"></div><div class="rmid"><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:11px;width:35%;margin-top:7px"></div></div></div>';
+  return h;
+}
+$('recent').innerHTML = skeletonRows(4);
+
+async function load(after){
+  try {
+    const data = await run('getRecords');
+    RECORDS = data.map(r => { r._t = dateKey(r.date); r._amt = hkAmount(r.total); r._lines = splitLines(r); return r; });
+    RECORDS.sort((a,b) => (b._t - a._t) || (b.row - a.row));
+    buildItems(); buildFilters(); renderAllViews();
+    if (typeof after === 'function') after();
+  } catch (err) { toast('讀取失敗：' + (err.message || err)); }
+}
+async function loadSups(){
+  try { SUPS = await run('getSupplements') || []; supsLoaded = true; }
+  catch (err) { SUPS = []; supsLoaded = 'err'; console.log(err); }
+  renderSup(); renderHomeSup();
+}
+async function refreshAll(){
+  const b = $('refreshBtn'); b.classList.add('spin');
+  await Promise.all([load(), loadSups()]);
+  b.classList.remove('spin'); toast('已更新');
+}
+if (getKey()) { load(); loadSups(); } else showLock();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+function buildItems(){
+  const map = {};
+  RECORDS.forEach(r => r._lines.forEach(l => {
+    const name = cleanName(l.item); if (!name) return;
+    (map[name] = map[name] || { name, hist: [] }).hist.push({ rec: r, line: l, unit: num(l.discount || l.price), cur: /TWD|NT/i.test(l.discount || l.price) ? 'TWD' : 'HK$' });
+  }));
+  ITEMS = Object.values(map);
+}
+function cleanName(s){ return String(s || '').replace(/^\s*\d+[.、]\s*/, '').trim(); }
+function renderAllViews(){ renderHome(); renderSearch(); renderAll(); renderSup(); renderHomeSup(); }
+
+/* ================= navigation ================= */
+function switchView(id){
+  if (id === curView){ window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); return; }
+  const go = () => {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+    curView = id; window.scrollTo(0, 0); updateNav();
+  };
+  if (document.startViewTransition && !REDUCE) document.startViewTransition(go); else go();
+}
+function updateNav(){
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === curView));
+  const on = document.querySelector('#tabbar button.on'), ind = $('ind');
+  if (on){ ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; }
+  $('ctitle').textContent = $(curView).dataset.title;
+  $('fabLbl').textContent = curView === 'vSup' ? '新增補充品' : '新增紀錄';
+  $('camTop').style.display = (curView === 'vHome' || curView === 'vSearch') ? 'none' : '';
+  onScroll();
+}
+function onScroll(){ $('topbar').classList.toggle('scrolled', window.scrollY > 36); }
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', updateNav);
+function fabAction(e){ if (curView === 'vSup') openSupForm(); else openForm(); }
+function goSearch(focus){ switchView('vSearch'); if (focus) setTimeout(() => $('q').focus(), 80); }
+function searchFor(term){ aiResult = null; $('q').value = term; closeAllSheets(); switchView('vSearch'); renderSearch(); }
+function clearSearch(){ aiResult = null; $('q').value = ''; renderSearch(); $('q').focus(); }
+
+/* ================= 首頁 ================= */
+function renderHome(){
+  const now = new Date(), y = String(now.getFullYear());
+  const thisYear = RECORDS.filter(r => yearOf(r.date) === y);
+  $('kYear').textContent = y + ' 年支出';
+  countUp($('sYear'), thisYear.reduce((a,r) => a + r._amt, 0), true);
+  countUp($('sCount'), RECORDS.length, false);
+  const shopCount = {};
+  RECORDS.forEach(r => { const s = r.shop.trim(); if (s) shopCount[s] = (shopCount[s] || 0) + 1; });
+  $('sShop').textContent = Object.keys(shopCount).sort((a,b) => shopCount[b] - shopCount[a])[0] || '–';
+
+  // 本月支出 + 最近 6 個月
+  const months = [];
+  for (let i = 5; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth() + 1, sum: 0 }); }
+  RECORDS.forEach(r => { const d = String(r.date).match(/(\d{4})\D+(\d{1,2})/); if (!d) return; const mo = months.find(x => x.y === +d[1] && x.m === +d[2]); if (mo) mo.sum += r._amt; });
+  const cur = months[5], prev = months[4], max = Math.max.apply(null, months.map(x => x.sum).concat([1]));
+  $('mLabel').textContent = cur.m + ' 月支出';
+  countUp($('mVal'), cur.sum, true);
+  $('mDiff').textContent = prev.sum ? ('比上月' + (cur.sum <= prev.sum ? '少 ' : '多 ') + Math.round(Math.abs(cur.sum - prev.sum) / prev.sum * 100) + '%') : '上月冇紀錄';
+  $('mBars').innerHTML = months.map((x, i) => '<div class="'+(i === 5 ? 'cur' : '')+'" title="'+fmt(x.sum)+'"><i data-h="'+Math.round(x.sum / max * 100)+'"></i><span>'+x.m+'月</span></div>').join('');
+  grow($('mBars'), 'i', 'height');
+
+  // 今年邊間買得最多（按金額）
+  const shopAmt = {};
+  let blank = 0;
+  thisYear.forEach(r => { const s = r.shop.trim(); if (!s){ blank += r._amt; return; } shopAmt[s] = (shopAmt[s] || 0) + r._amt; });
+  const total = Object.values(shopAmt).reduce((a,b) => a + b, 0) + blank;
+  let tops = Object.keys(shopAmt).sort((a,b) => shopAmt[b] - shopAmt[a]).filter(s => shopAmt[s] / total >= .01);
+  const shown = tops.slice(0, 4), rest = total - shown.reduce((a,s) => a + shopAmt[s], 0); tops = shown;
+  const parts = tops.map(s => ({ name: s, amt: shopAmt[s], cls: shopColor(s) }));
+  if (rest > .005) parts.push({ name: '其他／未填店舖', amt: rest, cls: 'cx' });
+  $('shareBar').innerHTML = total ? parts.map(p => '<i class="'+p.cls+'" data-h="'+(p.amt / total * 100).toFixed(1)+'"></i>').join('') : '';
+  $('shareLegend').innerHTML = total ? parts.map(p => '<span class="'+p.cls+'">'+esc(p.name)+' <b>'+Math.round(p.amt / total * 100)+'%</b></span>').join('') : '<span class="faint">今年未有紀錄</span>';
+  grow($('shareBar'), 'i', 'width');
+  $('recent').innerHTML = RECORDS.slice(0, 5).map(rowHtml).join('') || emptyHtml('仲未有紀錄，撳右下角 ＋ 新增吧');
+  const favs = ITEMS.slice().sort((a,b) => b.hist.length - a.hist.length || b.hist[0].rec._t - a.hist[0].rec._t).slice(0, 12);
+  $('favs').innerHTML = favs.map(it => '<span class="chip" onclick="searchFor(this.dataset.n)" data-n="'+esc(it.name)+'">'+esc(it.name)+'<i>×'+it.hist.length+'</i></span>').join('');
+}
+
+/* ================= 搜尋 ================= */
+function renderSearch(){
+  const q = $('q').value.trim().toLowerCase();
+  $('qClear').style.display = q ? '' : 'none';
+  $('aiBox').innerHTML = aiResult ? aiBoxHtml() : '';
+  const out = $('sResults');
+  if (!q){
+    out.innerHTML = '<div class="sec-h" style="margin-top:6px"><h2>試吓搵</h2></div><div class="chips">' +
+      ITEMS.slice(0, 15).map(it => '<span class="chip" onclick="searchFor(this.dataset.n)" data-n="'+esc(it.name)+'">'+esc(it.name)+'</span>').join('') +
+      '</div><p class="faint" style="font-size:13.5px;margin-top:16px">亦可以撳相機，影低產品包裝，AI 會幫你搵返以前嘅購買紀錄。</p>';
+    return;
   }
-  // App 載入成功會傳 'bbl-ready'
-  addEventListener('message', function (e) { if (e.data === 'bbl-ready') ready(); });
-  // iPhone 主畫面 app 唔俾框入面嘅 Google 登入用 cookie：
-  // 框載入完幾秒都未收到 'bbl-ready'，就成個畫面轉去 Google 頁面（喺嗰度登入一次之後就記住）
-  var EXEC = $('app').src, gone = false;
-  function goTop(){
-    if (ok || gone || !navigator.onLine) return;
-    gone = true;
-    $('splash').style.display = 'none'; $('help').style.display = 'flex';
-    location.replace(EXEC);
+  const names = aiResult && aiResult.matches && aiResult.matches.length ? aiResult.matches.map(m => m.name) : null;
+  const prods = ITEMS.filter(it => (names && names.indexOf(it.name) !== -1) || it.name.toLowerCase().indexOf(q) !== -1);
+  const others = RECORDS.filter(r => {
+    if (prods.some(p => p.hist.some(h => h.rec === r))) return false;
+    return [r.date, r.shop, r.sifu, r.karen, r.other, r.total, r.remark].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  let html = '';
+  if (prods.length) html += '<div class="sec-h" style="margin-top:4px"><h2>貨品</h2><span class="faint">'+prods.length+' 件</span></div>' + prods.map(prodHtml).join('');
+  if (others.length) html += '<div class="sec-h"><h2>相關紀錄</h2><span class="faint">'+others.length+' 筆</span></div><div class="group">' + others.map(rowHtml).join('') + '</div>';
+  out.innerHTML = html || emptyHtml('搵唔到「' + esc(q) + '」，換個關鍵字試吓？');
+}
+function prodHtml(it, i){
+  const hist = it.hist.slice().sort((a,b) => b.rec._t - a.rec._t);
+  const last = hist[0];
+  const hk = hist.filter(h => h.cur === 'HK$' && !isNaN(h.unit));
+  const low = hk.length ? hk.reduce((a,b) => b.unit < a.unit ? b : a) : null;
+  const totalQty = hist.reduce((a,h) => { const n = num(h.line.qty); return a + (isNaN(n) ? 0 : n); }, 0);
+  const facts = '<span>買過 <b>'+hist.length+'</b> 次</span>' + (totalQty ? '<span>共 <b>'+totalQty+'</b> 件</span>' : '') +
+    '<span>最近 <b>'+esc(last.rec.date)+'</b>'+(last.rec.shop ? ' · '+esc(last.rec.shop) : '')+'</span>' +
+    (low ? '<span class="low">最平 <b>'+esc(low.line.discount || low.line.price)+'</b> · '+esc(low.rec.shop || low.rec.date)+'</span>' : '');
+  const rows = hist.map(h => {
+    const l = h.line, p = l.discount || l.price;
+    return '<div class="hrow" onclick="openDetail('+h.rec.row+')"><div><div class="d">'+esc(h.rec.date)+'</div><div class="shop">'+esc(h.rec.shop || '')+'</div></div>' +
+      '<div class="q">'+(l.qty ? '×'+esc(l.qty) : '')+whoTags(l)+'</div>' +
+      '<div class="p">'+esc(p || '–')+(l.discount && l.price && l.discount !== l.price ? '<s>'+esc(l.price)+'</s>' : '')+'</div></div>';
+  }).join('');
+  const rm = hist.filter(h => h.rec.remark).map(h => esc(h.rec.date) + '：' + esc(h.rec.remark.split('\n')[0]));
+  return '<div class="card prod" style="--i:'+(i||0)+'"><div class="n">'+esc(it.name)+'</div><div class="facts">'+facts+'</div><div class="hist">'+rows+'</div>' +
+    (rm.length ? '<div class="remarks">'+rm.join('<br>')+'</div>' : '') + '</div>';
+}
+function aiBoxHtml(){
+  const r = aiResult, m = r.matches || [];
+  let h = '<div class="card ai"><div class="h"><svg class="i" style="width:18px;height:18px"><use href="#ic-camera"/></svg>AI 認出：<b>'+esc(r.recognized || '（認唔到）')+'</b></div>';
+  h += m.length ? '<div class="chips">' + m.map(x => '<span class="chip" onclick="searchFor(this.dataset.n)" data-n="'+esc(x.name)+'">'+esc(x.name)+'<i>'+Math.round((x.confidence||0)*100)+'%</i></span>').join('') + '</div>'
+               : '<div class="faint" style="font-size:13.5px">紀錄入面好似未買過呢件</div>';
+  return h + '</div>';
+}
+
+/* ================= 全部紀錄 ================= */
+function renderAll(){
+  const shop = $('fShop').value;
+  const list = RECORDS.filter(r => (!yearSel || yearOf(r.date) === yearSel) && (!shop || r.shop.trim() === shop));
+  const groups = []; let cur = null;
+  list.forEach(r => { const key = monthKey(r.date); if (!cur || cur.key !== key){ cur = { key, items: [] }; groups.push(cur); } cur.items.push(r); });
+  $('allSub').textContent = list.length + ' 筆 · ' + fmt(list.reduce((a,r) => a + r._amt, 0));
+  $('allList').innerHTML = groups.map(g => {
+    const sum = g.items.reduce((a,r) => a + r._amt, 0);
+    return '<div class="month-h"><b>'+esc(g.key)+'</b><small>'+g.items.length+' 筆 · '+fmt(sum)+'</small></div><div class="group">' + g.items.map(rowHtml).join('') + '</div>';
+  }).join('') || emptyHtml('呢個篩選冇紀錄喔');
+}
+function buildFilters(){
+  const years = uniq(RECORDS.map(r => yearOf(r.date))).sort().reverse();
+  $('yearChips').innerHTML = [''].concat(years).map(y => '<span class="chip'+(y === yearSel ? ' on' : '')+'" onclick="setYear(\''+y+'\')">'+(y || '全部')+'</span>').join('');
+  const sh = $('fShop'), curS = sh.value;
+  const shops = uniq(RECORDS.map(r => r.shop.trim())).sort();
+  sh.innerHTML = '<option value="">全部店舖</option>' + shops.map(s => '<option>'+esc(s)+'</option>').join('');
+  sh.value = curS;
+  $('shopList').innerHTML = shops.map(s => '<option value="'+esc(s)+'">').join('');
+}
+function setYear(y){ yearSel = y; buildFilters(); renderAll(); }
+
+/* ================= 共用 ================= */
+function rowHtml(r, i){
+  const names = r._lines.map(l => cleanName(l.item)).filter(Boolean);
+  const title = names.slice(0,2).join('、') + (names.length > 2 ? ' 等 ' + names.length + ' 項' : '');
+  const d = String(r.date).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  const amt = r._amt ? fmt(r._amt) : esc(String(r.total).split('\n')[0]);
+  const sub = [r.shop, r.remark ? r.remark.split('\n')[0] : ''].filter(Boolean).map(esc).join(' · ') || esc(r.date);
+  const shop = r.shop.trim();
+  const when = d ? (+d[2]) + '月' + (+d[3]) + '日' : esc(r.date);
+  const sub2 = [shop ? esc(shop) : '', when, r.remark ? esc(r.remark.split('\n')[0]) : ''].filter(Boolean).join(' · ');
+  return '<div class="row" role="button" tabindex="0" style="--i:'+Math.min(i||0,10)+'" onclick="openDetail('+r.row+')">' +
+    '<div class="av '+(shop ? shopColor(shop) : 'cx')+'">'+esc(shop ? Array.from(shop)[0] : '?')+'</div>' +
+    '<div class="rmid"><div class="t">'+esc(title || '（未有貨品名稱）')+'</div><div class="s">'+sub2+'</div></div>' +
+    '<div class="ramt">'+amt+'</div><svg class="i chev"><use href="#ic-chev"/></svg></div>';
+}
+function whoTags(l){
+  return (l.sifu ? ' <span class="tag sifu">SIFU '+esc(l.sifu)+'</span>' : '') + (l.karen ? ' <span class="tag karen">Karen '+esc(l.karen)+'</span>' : '') + (l.other ? ' <span class="tag">Other '+esc(l.other)+'</span>' : '');
+}
+function emptyHtml(msg, btn){ return '<div class="empty">'+BAG(84)+'<div>'+msg+'</div>'+(btn || '')+'</div>'; }
+
+/* ================= sheets ================= */
+function openSheet(id){ $(id).classList.add('open'); document.documentElement.classList.add('lock'); }
+function closeSheet(id){
+  const s = $(id); s.classList.remove('open'); s.querySelector('.sheet-panel').style.transform = '';
+  if (!document.querySelector('.sheet.open')) document.documentElement.classList.remove('lock');
+}
+function closeAllSheets(){ document.querySelectorAll('.sheet.open').forEach(s => closeSheet(s.id)); }
+document.querySelectorAll('.sheet').forEach(sh => {
+  const panel = sh.querySelector('.sheet-panel'), handle = sh.querySelector('.sheet-drag');
+  let y0 = null, dy = 0, t0 = 0;
+  sh.addEventListener('click', e => { if (e.target === sh) closeSheet(sh.id); });
+  handle.addEventListener('pointerdown', e => {
+    if (innerWidth >= 820 || e.target.closest('button')) return;
+    y0 = e.clientY; t0 = Date.now(); dy = 0; panel.style.transition = 'none'; handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = 'translateY(' + dy + 'px)'; });
+  const end = () => {
+    if (y0 == null) return;
+    panel.style.transition = '';
+    const v = dy / Math.max(1, Date.now() - t0);
+    if (dy > 110 || v > .6) closeSheet(sh.id); else panel.style.transform = '';
+    y0 = null;
+  };
+  handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeAllSheets(); });
+
+/* ================= 紀錄詳情 ================= */
+function openDetail(row){
+  const r = RECORDS.find(x => x.row === row); if (!r) return;
+  const items = r._lines.map(l => {
+    const p = l.discount || l.price;
+    return '<div class="ditem"><div class="t">'+esc(cleanName(l.item) || '（未命名）')+'</div><div class="line"><div class="who">'+
+      (l.qty ? '<span>× '+esc(l.qty)+'</span>' : '')+whoTags(l)+'</div><div class="p">'+(l.discount && l.price && l.discount !== l.price ? '<s>'+esc(l.price)+'</s>' : '')+esc(p || '')+'</div></div></div>';
+  }).join('');
+  $('detailBody').innerHTML =
+    '<div class="dhead"><div class="amt">'+(r._amt ? fmt(r._amt) : esc(r.total || '–'))+'</div><div class="meta"><span>'+esc(r.date)+'</span>'+(r.shop ? '<span>·</span><span>'+esc(r.shop)+'</span>' : '')+'</div></div>' +
+    '<div class="group">'+items+'</div>' +
+    (r.total && String(r.total).split('\n').length > 1 ? '<div class="flabel"><span>合共價錢</span></div><div class="group note">'+esc(r.total)+'</div>' : '') +
+    (r.remark ? '<div class="flabel"><span>備註</span></div><div class="group note">'+esc(r.remark)+'</div>' : '');
+  $('detailFoot').innerHTML = '<button class="btn danger" onclick="del('+r.row+')">刪除</button><button class="btn dark" onclick="closeSheet(\'detail\');openForm('+r.row+')">編輯</button>';
+  openSheet('detail');
+}
+
+/* ================= 拍照 / Gemini ================= */
+function pickPhoto(mode){ photoMode = mode; const inp = $('photoIn'); inp.value = ''; inp.click(); }
+function onPhoto(inp){
+  const f = inp.files && inp.files[0]; if (!f) return;
+  compress(f, b64 => {
+    const pv = $('preview'); pv.src = 'data:image/jpeg;base64,' + b64; pv.style.display = 'block';
+    $('thinkMsg').textContent = photoMode === 'receipt' ? 'AI 讀緊收據…' : 'AI 識別中，幫你翻翻帳本…';
+    $('thinking').classList.add('show');
+    const done = () => $('thinking').classList.remove('show');
+    const fail = err => { done(); toast(err.message || String(err)); };
+    if (photoMode === 'receipt'){
+      run('readReceipt', b64, 'image/jpeg').then(res => { done(); fillFromReceipt(res); }).catch(fail);
+    } else {
+      run('identifyProduct', b64, 'image/jpeg').then(res => {
+        done(); aiResult = res || {};
+        const m = aiResult.matches || [];
+        $('q').value = m.length ? m[0].name : ((aiResult.keywords || [])[0] || aiResult.recognized || '');
+        closeAllSheets(); switchView('vSearch'); renderSearch();
+        if (m.length) celebrate(); else toast('紀錄入面好似未買過呢件');
+      }).catch(fail);
+    }
+  });
+}
+function compress(file, cb, maxSide, quality){
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const max = maxSide || 1280, s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', quality || .82).split(',')[1]);
+  };
+  img.onerror = () => toast('讀取唔到相片，請再試一次');
+  img.src = url;
+}
+function fillFromReceipt(res){
+  res = res || {};
+  if (res.date){ const iso = toIso(res.date); if (iso) $('fDate').value = iso; }
+  if (res.shop) $('fShopIn').value = res.shop;
+  if (res.total) $('fTotal').value = res.total;
+  const items = res.items || [];
+  if (items.length){ $('itemRows').innerHTML = ''; items.forEach(it => addItemRow({ item: it.item, qty: it.qty, price: it.price, discount: it.discount })); }
+  toast('已讀取收據，請核對後再儲存');
+}
+
+/* ================= 紀錄表格 ================= */
+function openForm(row){
+  editing = row ? RECORDS.find(r => r.row === row) : null;
+  $('formTitle').textContent = editing ? '編輯紀錄' : '新增紀錄';
+  $('itemRows').innerHTML = '';
+  if (editing){
+    $('fDate').value = toIso(editing.date); $('fShopIn').value = editing.shop; $('fTotal').value = editing.total; $('fRemark').value = editing.remark || '';
+    (editing._lines.length ? editing._lines : [{}]).forEach(l => addItemRow(l));
+  } else {
+    $('fDate').value = new Date().toLocaleDateString('sv-SE'); $('fShopIn').value = ''; $('fTotal').value = ''; $('fRemark').value = '';
+    addItemRow();
   }
-  $('app').addEventListener('load', function () { setTimeout(goTop, 6000); });
-  setTimeout(goTop, 15000);
-  function checkOnline(){ $('offline').style.display = navigator.onLine ? 'none' : 'flex'; }
-  addEventListener('online', function () { location.reload(); });
-  addEventListener('offline', checkOnline);
-  checkOnline();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  openSheet('modal');
+  $('modal').querySelector('.sheet-body').scrollTop = 0;
+}
+function addItemRow(data){
+  data = (data && typeof data === 'object' && !(data instanceof Event)) ? data : {};
+  const v = k => esc(data[k] || '');
+  const inp = (k, i, cls, mode) => '<label class="'+(cls||'')+'"><span>'+ITEM_PH[i]+'</span><input data-k="'+k+'" value="'+v(k)+'"'+(mode ? ' inputmode="'+mode+'"' : '')+' autocomplete="off"></label>';
+  const d = document.createElement('div'); d.className = 'icard';
+  d.innerHTML = '<div class="icard-h"><input data-k="item" placeholder="貨品名稱" value="'+v('item')+'" autocomplete="off">' +
+    '<button class="icon-btn" aria-label="移除" onclick="removeItem(this)"><svg class="i" style="width:18px;height:18px"><use href="#ic-x"/></svg></button></div>' +
+    '<div class="igrid">' + inp('qty',1,'','decimal') + inp('sifu',2,'','decimal') + inp('karen',3,'','decimal') + inp('other',4,'','decimal') +
+    inp('price',5,'w2') + inp('discount',6,'w2') + '</div>';
+  $('itemRows').appendChild(d);
+  if (!data.item && $('modal').classList.contains('open')) setTimeout(() => d.querySelector('input').focus(), 60);
+}
+function removeItem(btn){
+  const c = btn.closest('.icard');
+  c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 180, easing: 'ease-out' }).onfinish = () => c.remove();
+}
+function collectItems(){
+  return Array.from(document.querySelectorAll('#itemRows .icard')).map(card => {
+    const o = {}; card.querySelectorAll('[data-k]').forEach(inp => { o[inp.dataset.k] = inp.value.trim(); }); return o;
+  }).filter(o => ITEM_COLS.some(k => o[k]));
+}
+function autoTotal(){
+  let sum = 0, used = 0;
+  collectItems().forEach(o => { const q = num(o.qty), p = num(o.discount || o.price); if (!isNaN(q) && !isNaN(p)){ sum += q * p; used++; } });
+  if (!used){ toast('未有可以計算嘅數量 / 價錢'); return; }
+  $('fTotal').value = fmt(sum);
+}
+function save(ev){
+  const items = collectItems();
+  const rec = {
+    row: editing ? editing.row : null, sig: editing ? editing.sig : null,
+    date: ($('fDate').value || '').replace(/-/g, '/'),
+    shop: $('fShopIn').value.trim(), total: money($('fTotal').value.trim()), remark: $('fRemark').value.trim()
+  };
+  ITEM_COLS.forEach(k => {
+    const vals = items.map(o => (k === 'price' || k === 'discount') ? money(o[k]) : o[k]);
+    while (vals.length && !vals[vals.length-1]) vals.pop();
+    rec[k] = vals.join('\n');
+  });
+  if (!rec.date) return toast('請填寫日期');
+  if (!rec.item) return toast('最少要填一項貨品');
+  const btn = $('saveBtn'), pos = { clientX: ev ? ev.clientX : innerWidth/2, clientY: ev ? ev.clientY : innerHeight/2 };
+  btn.disabled = true; btn.textContent = '儲存中…';
+  run('saveRecord', rec).then(res => {
+    btn.disabled = false; btn.textContent = '儲存';
+    closeSheet('modal'); celebrate(pos); toast('已儲存 ✓');
+    load(() => { if (res && res.row) openDetail(res.row); });
+  }).catch(err => { btn.disabled = false; btn.textContent = '儲存'; toast(err.message); });
+}
+function del(row){
+  const r = RECORDS.find(x => x.row === row); if (!r) return;
+  if (!confirm('確定刪除 ' + r.date + '「' + r.item.split('\n')[0] + '」呢筆紀錄？\n（會刪除試算表上嘅整行）')) return;
+  run('deleteRecord', row, r.sig).then(() => { closeSheet('detail'); toast('已刪除'); load(); }).catch(err => toast(err.message));
+}
+
+/* ================= 補充品（純紀錄，唔自動扣粒數） ================= */
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+function ymd(d){ return d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate(); }
+function slotsOf(s){ return String(s.slots || '').split(/[,，、\s]+/).filter(Boolean); }
+const METHODS = ['飯前','飯後','隨餐','空腹','睡前'];
+const isStopped = s => s.status === '已停用' || s.status === '暫停';
+
+function supInfo(s){
+  const slots = slotsOf(s);
+  const dose = num(s.dose) || 1, times = num(s.times) || slots.length || 1, daily = dose * times;
+  const per = num(s.perBottle);
+  return { slots, dose, times, daily, per: isNaN(per) ? 0 : per, bottleDays: per > 0 ? Math.floor(per / daily) : 0, stopped: isStopped(s) };
+}
+const slotLabel = k => (SLOTS.find(x => x[0] === k) || [k, k])[1];
+
+/* 顏色：每款補充品自己揀，冇揀就按名稱自動分配 */
+const PILL_COLORS = ['c3','c4','c0','c2','c1','c5','c6'];
+function pillColor(s){ return PILL_COLORS.indexOf(s.color) !== -1 ? s.color : shopColor(s.name || ''); }
+const PILL_SVG = '<svg class="i"><use href="#ic-pill"/></svg>';
+function supAvatar(s, size){
+  const st = size ? ' style="width:'+size+'px;height:'+size+'px"' : '';
+  return s.thumb ? '<div class="sup-thumb"'+st+'><img src="'+esc(s.thumb)+'" alt=""></div>' : '<div class="pill-ic '+pillColor(s)+'"'+st+'>'+PILL_SVG+'</div>';
+}
+
+/* 由 Buy Buy Love 購買紀錄搵返呢款補充品，計每粒幾錢 */
+function supBuys(s){
+  const n = String(s.name || '').toLowerCase().trim(); if (n.length < 2) return [];
+  return ITEMS.filter(it => { const m = it.name.toLowerCase(); return m.indexOf(n) !== -1 || n.indexOf(m) !== -1; })
+    .flatMap(it => it.hist).sort((a,b) => b.rec._t - a.rec._t);
+}
+function supCost(s, c){
+  // 手動輸入嘅價錢優先，冇就用購買紀錄
+  const unit = num(s.discount) || num(s.price);
+  const h = supBuys(s).find(x => x.cur === 'HK$' && !isNaN(x.unit));
+  if (unit){
+    if (!c.per) return { last: h, unit, perPill: null };
+    return { last: h, unit, perPill: unit / c.per, monthly: unit / c.per * c.daily * 30 };
+  }
+  if (!h) return null;
+  const m = String(h.line.item).match(/(\d+)\s*(粒|顆|caps|capsules|tabs|tablets|softgels|片)/i);
+  const pills = m ? +m[1] : c.per;
+  if (!pills) return { last: h, perPill: null };
+  return { last: h, unit: h.unit, perPill: h.unit / pills, monthly: h.unit / pills * c.daily * 30 };
+}
+function money2(n){ return 'HK$' + n.toLocaleString('en-US', { minimumFractionDigits: n < 10 ? 2 : 0, maximumFractionDigits: n < 10 ? 2 : 0 }); }
+const OWNERS = ['SIFU','Karen','共用'];
+const ownerTag = o => o ? '<span class="tag '+(o === 'SIFU' ? 'sifu' : o === 'Karen' ? 'karen' : '')+'">'+esc(o)+'</span>' : '';
+function priceHtml(s){
+  const p = s.price, d = s.discount;
+  if (!p && !d) return '';
+  return '<div class="pr"><b>'+esc(d || p)+'</b>'+(d && p && num(d) !== num(p) ? '<s>'+esc(p)+'</s>' : '')+'</div>';
+}
+function supCard(s, i){
+  const c = supInfo(s);
+  const when = c.slots.map(slotLabel).join('、');
+  const line = [when, s.method].filter(Boolean).map(esc).join(' · ');
+  const tags = (c.bottleDays ? '<span class="tag solid">一樽 '+c.bottleDays+' 日</span>' : '') + ownerTag(s.owner) + (c.stopped ? '<span class="tag">已停用</span>' : '');
+  return '<div class="card scard'+(c.stopped ? ' paused' : '')+'" style="--i:'+i+'" onclick="openSupDetail(\''+esc(s.id)+'\')">' + supAvatar(s) +
+    '<div class="info"><div class="nm">'+esc(s.name)+'</div>' +
+    '<div class="br">'+(s.brand ? esc(s.brand) + ' · ' : '')+'每次 '+c.dose+' 粒 · 每日 '+c.times+' 次</div>' +
+    priceHtml(s) +
+    (tags || line ? '<div class="ln">'+tags+line+'</div>' : '') +
+    '</div><svg class="i chev"><use href="#ic-chev"/></svg></div>';
+}
+let supOwner = '全部';
+function renderSup(){
+  const body = $('supBody');
+  if (!supsLoaded){ body.innerHTML = '<div class="group">' + skeletonRows(3) + '</div>'; return; }
+  if (supsLoaded === 'err'){ body.innerHTML = emptyHtml('讀取補充品失敗：請確認 Apps Script 已加入 Supplements.gs 並重新部署'); return; }
+  if (!SUPS.length){ body.innerHTML = emptyHtml('仲未加任何補充品', '<button class="btn primary" onclick="openSupForm()">新增第一款補充品</button>'); return; }
+
+  const owners = OWNERS.filter(o => SUPS.some(s => s.owner === o));
+  if (supOwner !== '全部' && owners.indexOf(supOwner) === -1) supOwner = '全部';
+  const list = SUPS.filter(s => supOwner === '全部' || s.owner === supOwner);
+  const active = list.filter(s => !isStopped(s)), stopped = list.filter(isStopped);
+  const pills = active.reduce((a,s) => a + supInfo(s).daily, 0);
+  const monthly = active.reduce((a,s) => { const k = supCost(s, supInfo(s)); return a + (k && k.monthly || 0); }, 0);
+  $('supSub').textContent = '服用中 ' + active.length + ' 款 · 每日 ' + pills + ' 粒';
+  const byName = (a,b) => String(a.name).localeCompare(String(b.name), 'zh-Hant');
+
+  body.innerHTML =
+    (owners.length ? '<div class="chips scroll" style="margin-bottom:14px">' + ['全部'].concat(owners).map(o => '<span class="chip'+(o === supOwner ? ' on' : '')+'" onclick="supOwner=\''+o+'\';renderSup()">'+o+'</span>').join('') + '</div>' : '') +
+    '<div class="sup-sum"><div class="card stat"><div class="k">服用中</div><div class="v">'+active.length+' 款</div></div>' +
+    '<div class="card stat"><div class="k">每日合共</div><div class="v">'+pills+' 粒</div></div>' +
+    '<div class="card stat"><div class="k">每月成本</div><div class="v">'+(monthly ? money2(monthly) : '–')+'</div></div></div>' +
+    '<div class="sec-h"><h2>服用中</h2><span class="faint">'+active.length+' 款</span></div>' +
+    (active.length ? '<div class="sup-grid">' + active.sort(byName).map(supCard).join('') + '</div>' : '<p class="faint" style="margin:0 4px">冇服用中嘅補充品</p>') +
+    (stopped.length ? '<div class="sec-h"><h2>已停用</h2><span class="faint">'+stopped.length+' 款</span></div><div class="sup-grid">' + stopped.sort(byName).map(supCard).join('') + '</div>' : '') +
+    '<p class="faint" style="font-size:12.5px;margin:14px 4px 0">每月成本用折實價（冇就用原價或購買紀錄）÷ 每樽粒數 × 每日粒數 × 30 計。</p>';
+}
+function renderHomeSup(){
+  const el = $('homeSup'); if (!el) return;
+  if (!supsLoaded || supsLoaded === 'err' || !SUPS.length){ el.innerHTML = ''; return; }
+  const active = SUPS.filter(s => !isStopped(s));
+  const pills = active.reduce((a,s) => a + supInfo(s).daily, 0);
+  el.innerHTML = '<div class="sec-h"><h2>補充品</h2><button class="link" onclick="switchView(\'vSup\')">睇晒</button></div>' +
+    '<div class="card supnote tap" onclick="switchView(\'vSup\')"><div class="top"><div class="stack">' +
+    active.slice(0, 5).map(s => supAvatar(s, 36)).join('') + '</div>' +
+    '<b>'+active.length+' 款服用中</b></div><div class="faint" style="font-size:14px">每日合共 '+pills+' 粒</div></div>';
+}
+
+/* 詳情 */
+const photoCache = {};
+function openSupDetail(id){
+  const s = SUPS.find(x => x.id === id); if (!s) return;
+  const c = supInfo(s), cost = supCost(s, c), lastBuy = cost && cost.last || supBuys(s)[0];
+  const photos = String(s.photos || '').split(',').filter(Boolean);
+  const row = (k, v) => v ? '<div class="frow"><label>'+k+'</label><span class="val">'+v+'</span></div>' : '';
+  $('sdTitle').innerHTML = esc(s.name);
+  $('sdBody').innerHTML =
+    (photos.length ? '<div class="gallery" id="sdGallery">' + photos.map((p, i) =>
+        '<div class="gph" data-id="'+esc(p)+'" onclick="viewPhoto(this)">'+(i === 0 && s.thumb ? '<img src="'+esc(s.thumb)+'" alt="">' : '<span class="sk"></span>')+'</div>').join('') + '</div>'
+      : '<div style="display:flex;justify-content:center;padding:6px 0 4px">' + supAvatar(s, 64) + '</div>') +
+    '<div style="text-align:center;margin:10px 0 4px"><div class="muted" style="font-size:14px">'+esc(s.brand || '')+(c.stopped ? (s.brand ? ' · ' : '') + '已停用' : '')+'</div></div>' +
+    '<div class="card kv" style="margin-top:10px"><div><b>'+c.dose+'</b><span>每次（粒）</span></div><div><b>'+c.times+'</b><span>每日次數</span></div><div><b>'+(c.per || '–')+'</b><span>每樽粒數</span></div><div><b>'+(c.bottleDays || '–')+'</b><span>一樽食幾日</span></div></div>' +
+    '<div class="group" style="margin-top:12px">' +
+      row('服用時間', c.slots.map(slotLabel).join('、')) +
+      row('服用方法', esc(s.method || '')) +
+      row('食幾耐', esc(s.period || '')) +
+      row('開始日期', esc(s.startDate || '')) +
+      row('存貨', esc(s.stockNote || '')) +
+      row('屬於', ownerTag(s.owner)) +
+      row('原價', esc(s.price || '')) +
+      row('折實價', esc(s.discount || '')) +
+      (cost && cost.perPill ? row('每粒成本', money2(cost.perPill)) + row('每月成本', '約 ' + money2(cost.monthly)) : '') +
+      (lastBuy ? '<div class="frow tap" style="cursor:pointer" data-n="'+esc(cleanName(lastBuy.line.item))+'" onclick="searchFor(this.dataset.n)"><label>上次買</label><span class="val">'+esc(lastBuy.rec.date)+' · '+esc(lastBuy.rec.shop || '')+' '+esc(lastBuy.line.discount || lastBuy.line.price || '')+'</span><svg class="i chev"><use href="#ic-chev"/></svg></div>' : '') +
+    '</div>' +
+    (s.note ? '<div class="flabel"><span>備註</span></div><div class="group note">'+esc(s.note)+'</div>' : '') +
+    '<div style="text-align:center;margin-top:14px"><button class="btn danger sm" onclick="delSup(\''+esc(s.id)+'\')">刪除呢款補充品</button></div>';
+  $('sdFoot').innerHTML = (lastBuy ? '<button class="btn" data-n="'+esc(cleanName(lastBuy.line.item))+'" onclick="searchFor(this.dataset.n)">購買紀錄</button>' : '') +
+    '<button class="btn dark" onclick="closeSheet(\'supDetail\');openSupForm(\''+esc(s.id)+'\')">編輯</button>';
+  openSheet('supDetail');
+  // 逐張攞返原相
+  $('sdBody').querySelectorAll('.gph').forEach(el => loadPhoto(el.dataset.id).then(src => { if (src) el.innerHTML = '<img src="'+src+'" alt="">'; }));
+}
+function loadPhoto(id){
+  if (photoCache[id]) return Promise.resolve(photoCache[id]);
+  return run('getSupPhoto', id).then(src => (photoCache[id] = src)).catch(() => '');
+}
+function viewPhoto(el){
+  const img = el.querySelector('img'); if (!img) return;
+  $('viewerImg').src = img.src; $('viewer').classList.add('show');
+}
+function delSup(id){
+  const s = SUPS.find(x => x.id === id); if (!s) return;
+  if (!confirm('確定刪除「' + s.name + '」？')) return;
+  run('deleteSupplement', id).then(() => { closeSheet('supDetail'); toast('已刪除'); loadSups(); }).catch(err => toast(err.message));
+}
+
+/* 表格 */
+let slotSel = [], colorSel = '', statusSel = '服用中', ownerSel = '';
+let formPhotos = [];   // { id } 舊相 或 { b64, src } 新相
+function openSupForm(id){
+  supEditing = id ? SUPS.find(x => x.id === id) : null;
+  const s = supEditing || {}, c = supEditing ? supInfo(s) : null;
+  $('sfTitle').textContent = supEditing ? '編輯補充品' : '新增補充品';
+  $('sName').value = s.name || ''; $('sBrand').value = s.brand || '';
+  $('sPer').value = s.perBottle || ''; $('sStockNote').value = s.stockNote || '';
+  setStep('sDose', c ? c.dose : 1); setStep('sTimes', c ? c.times : 1);
+  slotSel = supEditing ? slotsOf(s) : ['早'];
+  colorSel = supEditing ? pillColor(s) : '';
+  statusSel = supEditing && isStopped(s) ? '已停用' : '服用中';
+  ownerSel = s.owner || '';
+  $('sPrice').value = s.price || ''; $('sDisc').value = s.discount || '';
+  priceHint();
+  $('sMethod').value = s.method || '';
+  $('sPeriod').value = s.period || '';
+  $('sStart').value = toIso(s.startDate) || (supEditing ? '' : new Date().toLocaleDateString('sv-SE'));
+  $('sNote').value = s.note || '';
+  formPhotos = String(s.photos || '').split(',').filter(Boolean).map((p, i) => ({ id: p, src: photoCache[p] || (i === 0 ? s.thumb : '') }));
+  renderSlots(); renderColors(); renderMethodChips(); renderStatus(); renderOwner(); renderFormPhotos(); supPreview();
+  openSheet('supForm');
+  $('supForm').querySelector('.sheet-body').scrollTop = 0;
+  formPhotos.forEach(p => { if (p.id && !photoCache[p.id]) loadPhoto(p.id).then(src => { if (src){ p.src = src; renderFormPhotos(); } }); });
+}
+function renderFormPhotos(){
+  $('sPhotos').innerHTML = formPhotos.map((p, i) =>
+    '<div class="fph">'+(p.src ? '<img src="'+p.src+'" alt="">' : '<span class="sk"></span>')+
+    '<button aria-label="移除相片" onclick="formPhotos.splice('+i+',1);renderFormPhotos()"><svg class="i"><use href="#ic-x"/></svg></button>'+(i === 0 ? '<em>封面</em>' : '')+'</div>').join('') +
+    '<button class="fph add" onclick="$(\'supPhotoIn\').click()"><svg class="i"><use href="#ic-camera"/></svg><span>加相片</span></button>';
+}
+function onSupPhotos(inp){
+  const files = Array.from(inp.files || []); inp.value = '';
+  files.forEach(f => compress(f, b64 => { formPhotos.push({ b64, src: 'data:image/jpeg;base64,' + b64 }); renderFormPhotos(); }, 1000, .75));
+}
+/* 封面縮圖：240px，存入試算表用嚟喺清單顯示 */
+function makeThumb(src){
+  return new Promise(ok => {
+    if (!src) return ok('');
+    const img = new Image();
+    img.onload = () => {
+      const s = 240 / Math.max(img.width, img.height), c = document.createElement('canvas');
+      c.width = Math.round(img.width * Math.min(1, s)); c.height = Math.round(img.height * Math.min(1, s));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', .72));
+    };
+    img.onerror = () => ok(''); img.src = src;
+  });
+}
+function renderSlots(){
+  $('sSlots').innerHTML = SLOTS.map(x => '<span class="chip'+(slotSel.indexOf(x[0]) !== -1 ? ' on' : '')+'" onclick="toggleSlot(\''+x[0]+'\')">'+x[1]+'</span>').join('');
+}
+function toggleSlot(k){
+  const i = slotSel.indexOf(k); if (i === -1) slotSel.push(k); else slotSel.splice(i, 1);
+  slotSel.sort((a,b) => SLOTS.findIndex(x => x[0] === a) - SLOTS.findIndex(x => x[0] === b));
+  if (slotSel.length) setStep('sTimes', slotSel.length);
+  renderSlots(); supPreview();
+}
+function renderMethodChips(){
+  const cur = $('sMethod').value;
+  $('sMethodChips').innerHTML = METHODS.map(m => '<span class="chip'+(cur.indexOf(m) !== -1 ? ' on' : '')+'" onclick="toggleMethod(\''+m+'\')">'+m+'</span>').join('');
+}
+function toggleMethod(m){
+  const parts = $('sMethod').value.split(/[、,，]\s*/).map(x => x.trim()).filter(Boolean);
+  const i = parts.indexOf(m); if (i === -1) parts.unshift(m); else parts.splice(i, 1);
+  $('sMethod').value = parts.join('、'); renderMethodChips();
+}
+function renderOwner(){
+  $('sOwner').innerHTML = OWNERS.map(x => '<span class="chip'+(x === ownerSel ? ' on' : '')+'" onclick="ownerSel=(ownerSel===\''+x+'\'?\'\':\''+x+'\');renderOwner()">'+x+'</span>').join('');
+}
+function lastSupBuy(){
+  const name = $('sName').value.trim();
+  return name ? supBuys({ name }).find(h => h.line.price || h.line.discount) : null;
+}
+function priceHint(){
+  const h = lastSupBuy();
+  $('sPriceHint').textContent = h ? '購買紀錄：' + h.rec.date + ' ' + (h.rec.shop || '') + ' 原價 ' + (h.line.price || '–') + ' / 折實價 ' + (h.line.discount || '–') : '';
+}
+function fillSupPrice(){
+  const h = lastSupBuy();
+  if (!h) return toast('購買紀錄搵唔到呢款');
+  $('sPrice').value = h.line.price || ''; $('sDisc').value = h.line.discount || '';
+  const k = h.line.karen, f = h.line.sifu;
+  if (!ownerSel) { ownerSel = k && !f ? 'Karen' : f && !k ? 'SIFU' : ''; renderOwner(); }
+  toast('已用 ' + h.rec.date + ' 嘅購買紀錄');
+}
+function renderStatus(){
+  $('sStatus').innerHTML = ['服用中','已停用'].map(x => '<span class="chip'+(x === statusSel ? ' on' : '')+'" onclick="statusSel=\''+x+'\';renderStatus()">'+x+'</span>').join('');
+}
+function renderColors(){
+  const cur = colorSel || shopColor($('sName').value.trim());
+  $('sColors').innerHTML = PILL_COLORS.map(k => '<button class="'+k+(k === cur ? ' on' : '')+'" aria-label="顏色" onclick="colorSel=\''+k+'\';renderColors()"></button>').join('');
+}
+function stepVal(id){ return +$(id).textContent || 1; }
+function setStep(id, v){ v = Math.max(1, Math.min(20, v)); $(id).textContent = v; $(id).value = v; }
+function step(id, d){ setStep(id, stepVal(id) + d); supPreview(); }
+function supPreview(){
+  const per = num($('sPer').value), daily = stepVal('sDose') * stepVal('sTimes');
+  $('sPreview').textContent = '每日 ' + daily + ' 粒' + (per > 0 ? ' · 一樽夠食 ' + Math.floor(per / daily) + ' 日' : '');
+}
+async function saveSupForm(){
+  const name = $('sName').value.trim(); if (!name) return toast('請填寫名稱');
+  const base = supEditing || {};
+  const btn = $('supSaveBtn'); btn.disabled = true; btn.textContent = '儲存中…';
+  const cover = formPhotos[0];
+  const s = {
+    id: base.id || '', name, brand: $('sBrand').value.trim(),
+    perBottle: $('sPer').value.trim(), stockNote: $('sStockNote').value.trim(),
+    dose: stepVal('sDose'), times: stepVal('sTimes'), slots: slotSel.join(','),
+    method: $('sMethod').value.trim(), period: $('sPeriod').value.trim(),
+    startDate: ($('sStart').value || '').replace(/-/g, '/'), status: statusSel, note: $('sNote').value.trim(),
+    owner: ownerSel, price: money($('sPrice').value.trim()), discount: money($('sDisc').value.trim()),
+    color: colorSel || shopColor(name),
+    photos: formPhotos.filter(p => p.id).map(p => p.id).join(','),
+    newPhotos: formPhotos.filter(p => p.b64).map(p => ({ b64: p.b64, mime: 'image/jpeg' })),
+    thumb: cover ? (cover.id && cover.id === String(base.photos || '').split(',')[0] && base.thumb ? base.thumb : await makeThumb(cover.src)) : ''
+  };
+  // 伺服器會將新相放喺舊相後面；有新舊混合就按畫面次序重新排
+  const needOrder = s.newPhotos.length > 0 && formPhotos.some(p => p.id);
+  run('saveSupplement', s).then(res => {
+    if (needOrder && res && res.photos){
+      // 伺服器將新相 ID 加喺尾，重新排序令封面行先
+      const ids = res.photos.split(','), newIds = ids.slice(ids.length - s.newPhotos.length);
+      const order = []; let n = 0;
+      formPhotos.forEach(p => order.push(p.id || newIds[n++]));
+      return run('saveSupplement', { id: res.id, name, photos: order.join(',') });
+    }
+  }).then(() => {
+    btn.disabled = false; btn.textContent = '儲存';
+    closeSheet('supForm'); celebrate(); toast(supEditing ? '已更新' : '已新增 ' + name);
+    loadSups();
+  }).catch(err => { btn.disabled = false; btn.textContent = '儲存'; toast(err.message || String(err)); });
+}
+
+/* ================= helpers ================= */
+function splitLines(r){
+  const cols = {}; let n = 0, rows = [];
+  ITEM_COLS.forEach(k => { cols[k] = String(r[k] || '').split('\n'); n = Math.max(n, cols[k].length); });
+  for (let i = 0; i < n; i++){ const o = {}; ITEM_COLS.forEach(k => { o[k] = (cols[k][i] || '').trim(); }); rows.push(o); }
+  return rows.filter(o => ITEM_COLS.some(k => o[k]));
+}
+function dateKey(s){ const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], m[2]-1, +m[3]).getTime() : 0; }
+function yearOf(s){ const m = String(s).match(/(\d{4})/); return m ? m[1] : ''; }
+function monthKey(s){ const m = String(s).match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + ' 年 ' + (+m[2]) + ' 月' : '其他'; }
+function uniq(a){ return a.filter((v,i) => v && a.indexOf(v) === i); }
+function hkAmount(text){
+  const t = String(text || ''), nums = [], re = /HK\$?\s*([\d,]+(?:\.\d+)?)/gi; let m;
+  while ((m = re.exec(t))) nums.push(parseFloat(m[1].replace(/,/g, '')));
+  if (!nums.length && /^\s*\$?[\d,]+(\.\d+)?\s*$/.test(t)) nums.push(parseFloat(t.replace(/[$,\s]/g, '')));
+  return nums.length ? Math.max.apply(null, nums) : 0;
+}
+function fmt(n){ return 'HK$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function money(v){ return /^[\d,]+(\.\d+)?$/.test(v) ? 'HK$' + v : v; }
+function num(v){ const m = String(v == null ? '' : v).replace(/,/g, '').match(/(\d+(\.\d+)?)/); return m ? parseFloat(m[1]) : NaN; }
+function countUp(el, to, isMoney){
+  if (REDUCE){ el.textContent = isMoney ? fmt(to) : Math.round(to); return; }
+  const start = performance.now(), dur = 800;
+  (function stepF(now){
+    const p = Math.min(1, (now - start) / dur), v = to * (1 - Math.pow(1 - p, 4));
+    el.textContent = isMoney ? fmt(v) : Math.round(v);
+    if (p < 1) requestAnimationFrame(stepF);
+  })(start);
+}
+function celebrate(e){
+  if (REDUCE) return;
+  const x = e && e.clientX != null ? e.clientX : innerWidth / 2, y = e && e.clientY != null ? e.clientY : innerHeight / 2;
+  for (let i = 0; i < 10; i++){
+    const c = document.createElement('div'); c.className = 'burst'; c.textContent = i % 2 ? '♥' : '•';
+    const a = Math.PI * 2 * i / 10 + Math.random() * .4, d = 40 + Math.random() * 40;
+    c.style.left = x + 'px'; c.style.top = y + 'px';
+    c.style.setProperty('--dx', Math.cos(a) * d + 'px'); c.style.setProperty('--dy', Math.sin(a) * d - 20 + 'px');
+    document.body.appendChild(c); setTimeout(() => c.remove(), 950);
+  }
+}
+/* 同一個名永遠同一個顏色 */
+function shopColor(name){ let h = 0; for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return 'c' + (h % 7); }
+/* 圖表由 0 長出嚟 */
+function grow(root, sel, prop){
+  const els = root.querySelectorAll(sel);
+  if (REDUCE){ els.forEach(el => el.style[prop] = el.dataset.h + '%'); return; }
+  els.forEach(el => el.style[prop] = '0');
+  requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((el, i) => { el.style.transitionDelay = (i * 60) + 'ms'; el.style[prop] = el.dataset.h + '%'; })));
+}
+function toIso(s){ const m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? m[1] + '-' + ('0'+m[2]).slice(-2) + '-' + ('0'+m[3]).slice(-2) : ''; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+let tt; function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
+
+renderSup(); updateNav();
 </script>
 </body>
 </html>
