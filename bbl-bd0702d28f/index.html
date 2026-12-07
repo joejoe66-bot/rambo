@@ -165,6 +165,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
 .tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--text-2)}
 .tag.sifu{background:var(--blue-soft);color:var(--blue-ink)}
 .tag.karen{background:var(--accent-soft);color:var(--accent)}
+.tag.joe{background:var(--ok-soft);color:var(--ok)}
 .tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.low{background:var(--warn-soft);color:var(--warn)} .tag.out{background:var(--bad-soft);color:var(--bad)}
 
 .month-h{position:sticky;top:52px;z-index:5;display:flex;justify-content:space-between;align-items:baseline;padding:18px 4px 8px;background:linear-gradient(var(--bg) 70%, transparent)}
@@ -403,6 +404,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
 .tag.solid{background:var(--text);color:var(--bg)}
 .scard .tag.sifu,.sd-tags .tag.sifu{background:var(--blue-ink);color:#fff}
 .scard .tag.karen,.sd-tags .tag.karen{background:var(--accent);color:#fff}
+.scard .tag.joe,.sd-tags .tag.joe{background:var(--ok);color:#fff}
 .scard .ln{font-size:13px;color:var(--text-2);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .kv{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:14px 6px}
 .kv div b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -1112,8 +1114,8 @@ function supCost(s, c){
   return { last: h, unit: h.unit, perPill: h.unit / pills, monthly: h.unit / pills * c.daily * 30 };
 }
 function money2(n){ return 'HK$' + n.toLocaleString('en-US', { minimumFractionDigits: n < 10 ? 2 : 0, maximumFractionDigits: n < 10 ? 2 : 0 }); }
-const OWNERS = ['SIFU','Karen','共用'];
-const ownerTag = o => o ? '<span class="tag '+(o === 'SIFU' ? 'sifu' : o === 'Karen' ? 'karen' : '')+'">'+esc(o)+'</span>' : '';
+const OWNERS = ['SIFU','Karen','Joe','共用'];
+const ownerTag = o => o ? '<span class="tag '+(o === 'SIFU' ? 'sifu' : o === 'Karen' ? 'karen' : o === 'Joe' ? 'joe' : '')+'">'+esc(o)+'</span>' : '';
 function priceHtml(s){
   const p = s.price, d = s.discount;
   if (!p && !d) return '';
