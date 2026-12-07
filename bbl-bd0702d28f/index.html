@@ -395,8 +395,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
 .ring.big circle{stroke-width:9}
 .ring.big .c b{font-size:32px} .ring.big .c span{font-size:12px}
 .scard .info{flex:1;min-width:0}
-.scard .nm{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scard .br{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .nm{font-weight:620;line-height:1.3;overflow-wrap:anywhere}
+.scard .br{font-size:12.5px;color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
 .scard .pr{display:flex;align-items:baseline;gap:8px;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scard .pr b{font-size:16px;font-weight:700;color:var(--text)}
 .scard .pr s{font-size:12.5px;color:var(--text-2);text-decoration-thickness:1.5px}
@@ -406,7 +406,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
 .scard .tag.karen,.sd-tags .tag.karen{background:var(--accent);color:#fff}
 .scard .tag.joe,.sd-tags .tag.joe{background:var(--ok);color:#fff}
 .scard .ln{font-size:13px;color:var(--text-2);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.kv{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:14px 6px}
+.kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;padding:14px 4px}
 .kv div b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 .kv div span{font-size:12px;color:var(--text-2)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -458,7 +458,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
 <div id="lock">
   <img src="icon-192.png" alt="">
   <b>Buy Buy Love</b>
-  <p>輸入密碼開始用（只需輸入一次）</p>
+  <p>輸入密碼開始使用（只需輸入一次）</p>
   <input id="lockPw" type="password" autocomplete="current-password" placeholder="密碼" onkeydown="if(event.key==='Enter')unlock()">
   <button onclick="unlock()">開始</button>
   <div class="err" id="lockErr"></div>
@@ -479,7 +479,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
       <div class="brand"><span id="logoTop"></span>Buy Buy Love</div>
       <div class="ctitle" id="ctitle"></div>
       <div class="sp"></div>
-      <button class="icon-btn" id="camTop" aria-label="影相搵貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+      <button class="icon-btn" id="camTop" aria-label="拍照找貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
       <button class="icon-btn" id="refreshBtn" aria-label="重新整理" onclick="refreshAll()"><svg class="i"><use href="#ic-refresh"/></svg></button>
     </header>
 
@@ -489,8 +489,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
       <p class="sub" id="hiSub"></p>
 
       <div class="searchbar">
-        <div class="field-search tap" onclick="goSearch(true)"><svg class="i" style="width:18px;height:18px"><use href="#ic-search"/></svg><span>搵貨品，例如 DHA、酵素…</span></div>
-        <button class="cam-btn tap" aria-label="影相搵貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+        <div class="field-search tap" onclick="goSearch(true)"><svg class="i" style="width:18px;height:18px"><use href="#ic-search"/></svg><span>搜尋貨品，例如 DHA、酵素…</span></div>
+        <button class="cam-btn tap" aria-label="拍照找貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
       </div>
 
       <div class="mcard">
@@ -513,9 +513,9 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
         </div>
         <div>
           <div id="homeSup"></div>
-          <div class="sec-h"><h2>今年邊間買得最多</h2></div>
+          <div class="sec-h"><h2>今年在哪間店買得最多</h2></div>
           <div class="card" style="padding:16px"><div class="share" id="shareBar"></div><div class="legend" id="shareLegend"></div></div>
-          <div class="sec-h"><h2>常買貨品</h2><span class="faint" style="font-size:13px">撳一下睇價錢紀錄</span></div>
+          <div class="sec-h"><h2>常買貨品</h2><span class="faint" style="font-size:13px">點一下查看價錢紀錄</span></div>
           <div class="chips" id="favs"></div>
         </div>
       </div>
@@ -524,13 +524,13 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
     <!-- 搜尋 -->
     <section class="view" id="vSearch" data-title="搜尋">
       <h1 class="lt">搜尋</h1>
-      <p class="sub">以貨品為單位，睇返幾時買、喺邊買、幾多錢</p>
+      <p class="sub">以貨品為單位，查看何時買、在哪裡買、多少錢</p>
       <div class="searchbar" style="margin-bottom:16px">
         <label class="field-search"><svg class="i" style="width:18px;height:18px"><use href="#ic-search"/></svg>
           <input id="q" type="search" placeholder="貨品、店舖、備註…" oninput="aiResult=null;renderSearch()" autocomplete="off">
           <button class="icon-btn" id="qClear" style="width:28px;height:28px;display:none" aria-label="清除" onclick="clearSearch()"><svg class="i" style="width:16px;height:16px"><use href="#ic-x"/></svg></button>
         </label>
-        <button class="cam-btn tap" aria-label="影相搵貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+        <button class="cam-btn tap" aria-label="拍照找貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
       </div>
       <div id="aiBox"></div>
       <div id="sResults"></div>
@@ -550,7 +550,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
     <!-- 補充品 -->
     <section class="view" id="vSup" data-title="補充品">
       <h1 class="lt">補充品</h1>
-      <p class="sub" id="supSub">每日自動計剩幾多粒、仲食得幾耐</p>
+      <p class="sub" id="supSub">每日自動計算剩餘粒數及可服用多久</p>
       <div id="supBody"></div>
     </section>
   </main>
@@ -580,7 +580,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
   <div class="sheet-panel">
     <div class="sheet-drag"><div class="grabber"></div>
       <div class="sheet-head"><h3 id="formTitle">新增紀錄</h3>
-        <button class="btn sm" onclick="pickPhoto('receipt')"><svg class="i" style="width:18px;height:18px"><use href="#ic-camera"/></svg>影收據</button>
+        <button class="btn sm" onclick="pickPhoto('receipt')"><svg class="i" style="width:18px;height:18px"><use href="#ic-camera"/></svg>拍收據</button>
       </div>
     </div>
     <div class="sheet-body">
@@ -594,9 +594,9 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
       <div class="fgroup">
         <div class="frow col"><textarea id="fTotal" rows="2" placeholder="例：HK$4,920.00" style="min-height:52px"></textarea></div>
       </div>
-      <p class="faint" style="font-size:12.5px;margin:-6px 6px 6px">自動計算 = Σ(總數量 × 折實價)；淨係入數字會自動加 HK$。</p>
+      <p class="faint" style="font-size:12.5px;margin:-6px 6px 6px">自動計算 = Σ(總數量 × 折實價)；只輸入數字會自動加上 HK$。</p>
       <div class="flabel"><span>備註</span></div>
-      <div class="fgroup"><div class="frow col"><textarea id="fRemark" placeholder="例：會員日 9 折、幫 Ms Kwan 代買…"></textarea></div></div>
+      <div class="fgroup"><div class="frow col"><textarea id="fRemark" placeholder="例：會員日 9 折、替 Ms Kwan 代買…"></textarea></div></div>
     </div>
     <div class="sheet-foot"><button class="btn" onclick="closeSheet('modal')">取消</button><button class="btn primary" id="saveBtn" onclick="save(event)">儲存</button></div>
   </div>
@@ -616,7 +616,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
   <div class="sheet-panel">
     <div class="sheet-drag"><div class="grabber"></div><div class="sheet-head"><h3 id="sfTitle">新增補充品</h3></div></div>
     <div class="sheet-body">
-      <div class="flabel"><span>相片</span><span class="faint">可以影包裝、成分表、說明</span></div>
+      <div class="flabel"><span>相片</span><span class="faint">可拍攝包裝、成分表、說明</span></div>
       <div class="photo-grid" id="sPhotos"></div>
       <div class="fgroup" style="margin-top:14px">
         <div class="frow"><label>名稱</label><input id="sName" placeholder="例：魚油 Omega-3" autocomplete="off" oninput="supPreview();priceHint();if(!colorSel)renderColors()"></div>
@@ -625,8 +625,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
       <div class="flabel"><span>份量</span></div>
       <div class="fgroup">
         <div class="frow"><label>每樽粒數</label><input id="sPer" inputmode="numeric" placeholder="例：60" oninput="supPreview()"></div>
-        <div class="frow"><label>每次食</label><div class="stepper"><button onclick="step('sDose',-1)" aria-label="減">−</button><output id="sDose">1</output><button onclick="step('sDose',1)" aria-label="加">＋</button></div><span class="muted" style="width:20px">粒</span></div>
-        <div class="frow"><label>每日食</label><div class="stepper"><button onclick="step('sTimes',-1)" aria-label="減">−</button><output id="sTimes">1</output><button onclick="step('sTimes',1)" aria-label="加">＋</button></div><span class="muted" style="width:20px">次</span></div>
+        <div class="frow"><label>每次服用</label><div class="stepper"><button onclick="step('sDose',-1)" aria-label="減">−</button><output id="sDose">1</output><button onclick="step('sDose',1)" aria-label="加">＋</button></div><span class="muted" style="width:20px">粒</span></div>
+        <div class="frow"><label>每日服用</label><div class="stepper"><button onclick="step('sTimes',-1)" aria-label="減">−</button><output id="sTimes">1</output><button onclick="step('sTimes',1)" aria-label="加">＋</button></div><span class="muted" style="width:20px">次</span></div>
         <div class="frow"><label>存貨</label><input id="sStockNote" placeholder="例：2 樽、150 粒" autocomplete="off"></div>
       </div>
       <div class="preview-line" id="sPreview">–</div>
@@ -643,12 +643,12 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
       <div class="flabel"><span>服用方法</span></div>
       <div class="fgroup">
         <div class="frow col"><div class="seg" id="sMethodChips"></div></div>
-        <div class="frow"><label>其他</label><input id="sMethod" placeholder="例：配暖水、同鈣片隔開兩個鐘" autocomplete="off" oninput="renderMethodChips()"></div>
+        <div class="frow"><label>其他</label><input id="sMethod" placeholder="例：配溫水、與鈣片相隔兩小時" autocomplete="off" oninput="renderMethodChips()"></div>
       </div>
       <div class="flabel"><span>服用期</span></div>
       <div class="fgroup">
         <div class="frow"><label>開始日期</label><input type="date" id="sStart"></div>
-        <div class="frow"><label>食幾耐</label><input id="sPeriod" placeholder="例：3 個月、長期" autocomplete="off"></div>
+        <div class="frow"><label>服用多久</label><input id="sPeriod" placeholder="例：3 個月、長期" autocomplete="off"></div>
         <div class="frow col"><div class="seg" id="sStatus"></div></div>
       </div>
       <div class="flabel"><span>顏色</span></div>
@@ -696,8 +696,8 @@ const API = 'https://script.google.com/macros/s/AKfycbxdIOCls-C1lH7sWoFE_Ew0tFtN
 const getKey = () => { try { return localStorage.getItem('bbl-key') || ''; } catch (e) { return ''; } };
 const setKey = k => { try { k ? localStorage.setItem('bbl-key', k) : localStorage.removeItem('bbl-key'); } catch (e) {} };
 const run = (fn, ...args) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, key: getKey() }) })
-  .then(r => r.json()).catch(() => { throw new Error('連唔到伺服器，請檢查網絡'); })
-  .then(j => { if (j.ok) return j.data; if (j.auth) { setKey(''); showLock('密碼唔啱，請再輸入'); } throw new Error(j.error || '出錯'); });
+  .then(r => r.json()).catch(() => { throw new Error('無法連接伺服器，請檢查網絡'); })
+  .then(j => { if (j.ok) return j.data; if (j.auth) { setKey(''); showLock('密碼錯誤，請重新輸入'); throw new Error('密碼錯誤'); } throw new Error(j.error || '發生錯誤'); });
 function showLock(msg){ document.getElementById('lock').classList.add('on'); document.getElementById('lockErr').textContent = msg || ''; }
 function unlock(){
   const v = document.getElementById('lockPw').value.trim();
@@ -797,11 +797,11 @@ function renderHome(){
   const cur = months[5], prev = months[4], max = Math.max.apply(null, months.map(x => x.sum).concat([1]));
   $('mLabel').textContent = cur.m + ' 月支出';
   countUp($('mVal'), cur.sum, true);
-  $('mDiff').textContent = prev.sum ? ('比上月' + (cur.sum <= prev.sum ? '少 ' : '多 ') + Math.round(Math.abs(cur.sum - prev.sum) / prev.sum * 100) + '%') : '上月冇紀錄';
+  $('mDiff').textContent = prev.sum ? ('比上月' + (cur.sum <= prev.sum ? '少 ' : '多 ') + Math.round(Math.abs(cur.sum - prev.sum) / prev.sum * 100) + '%') : '上月沒有紀錄';
   $('mBars').innerHTML = months.map((x, i) => '<div class="'+(i === 5 ? 'cur' : '')+'" title="'+fmt(x.sum)+'"><i data-h="'+Math.round(x.sum / max * 100)+'"></i><span>'+x.m+'月</span></div>').join('');
   grow($('mBars'), 'i', 'height');
 
-  // 今年邊間買得最多（按金額）
+  // 今年在哪間店買得最多（按金額）
   const shopAmt = {};
   let blank = 0;
   thisYear.forEach(r => { const s = r.shop.trim(); if (!s){ blank += r._amt; return; } shopAmt[s] = (shopAmt[s] || 0) + r._amt; });
@@ -811,9 +811,9 @@ function renderHome(){
   const parts = tops.map(s => ({ name: s, amt: shopAmt[s], cls: shopColor(s) }));
   if (rest > .005) parts.push({ name: '其他／未填店舖', amt: rest, cls: 'cx' });
   $('shareBar').innerHTML = total ? parts.map(p => '<i class="'+p.cls+'" data-h="'+(p.amt / total * 100).toFixed(1)+'"></i>').join('') : '';
-  $('shareLegend').innerHTML = total ? parts.map(p => '<span class="'+p.cls+'">'+esc(p.name)+' <b>'+Math.round(p.amt / total * 100)+'%</b></span>').join('') : '<span class="faint">今年未有紀錄</span>';
+  $('shareLegend').innerHTML = total ? parts.map(p => '<span class="'+p.cls+'">'+esc(p.name)+' <b>'+Math.round(p.amt / total * 100)+'%</b></span>').join('') : '<span class="faint">今年尚未有紀錄</span>';
   grow($('shareBar'), 'i', 'width');
-  $('recent').innerHTML = RECORDS.slice(0, 5).map(rowHtml).join('') || emptyHtml('仲未有紀錄，撳右下角 ＋ 新增吧');
+  $('recent').innerHTML = RECORDS.slice(0, 5).map(rowHtml).join('') || emptyHtml('尚未有紀錄，點右下角 ＋ 新增吧');
   const favs = ITEMS.slice().sort((a,b) => b.hist.length - a.hist.length || b.hist[0].rec._t - a.hist[0].rec._t).slice(0, 12);
   $('favs').innerHTML = favs.map(it => '<span class="chip" onclick="searchFor(this.dataset.n)" data-n="'+esc(it.name)+'">'+esc(it.name)+'<i>×'+it.hist.length+'</i></span>').join('');
 }
@@ -825,9 +825,9 @@ function renderSearch(){
   $('aiBox').innerHTML = aiResult ? aiBoxHtml() : '';
   const out = $('sResults');
   if (!q){
-    out.innerHTML = '<div class="sec-h" style="margin-top:6px"><h2>試吓搵</h2></div><div class="chips">' +
+    out.innerHTML = '<div class="sec-h" style="margin-top:6px"><h2>試試搜尋</h2></div><div class="chips">' +
       ITEMS.slice(0, 15).map(it => '<span class="chip" onclick="searchFor(this.dataset.n)" data-n="'+esc(it.name)+'">'+esc(it.name)+'</span>').join('') +
-      '</div><p class="faint" style="font-size:13.5px;margin-top:16px">亦可以撳相機，影低產品包裝，AI 會幫你搵返以前嘅購買紀錄。</p>';
+      '</div><p class="faint" style="font-size:13.5px;margin-top:16px">亦可點相機，拍下產品包裝，AI 會幫你找出以前的購買紀錄。</p>';
     return;
   }
   const names = aiResult && aiResult.matches && aiResult.matches.length ? aiResult.matches.map(m => m.name) : null;
@@ -839,7 +839,7 @@ function renderSearch(){
   let html = '';
   if (prods.length) html += '<div class="sec-h" style="margin-top:4px"><h2>貨品</h2><span class="faint">'+prods.length+' 件</span></div>' + prods.map(prodHtml).join('');
   if (others.length) html += '<div class="sec-h"><h2>相關紀錄</h2><span class="faint">'+others.length+' 筆</span></div><div class="group">' + others.map(rowHtml).join('') + '</div>';
-  out.innerHTML = html || emptyHtml('搵唔到「' + esc(q) + '」，換個關鍵字試吓？');
+  out.innerHTML = html || emptyHtml('找不到「' + esc(q) + '」，換個關鍵字試試？');
 }
 function prodHtml(it, i){
   const hist = it.hist.slice().sort((a,b) => b.rec._t - a.rec._t);
@@ -862,9 +862,9 @@ function prodHtml(it, i){
 }
 function aiBoxHtml(){
   const r = aiResult, m = r.matches || [];
-  let h = '<div class="card ai"><div class="h"><svg class="i" style="width:18px;height:18px"><use href="#ic-camera"/></svg>AI 認出：<b>'+esc(r.recognized || '（認唔到）')+'</b></div>';
+  let h = '<div class="card ai"><div class="h"><svg class="i" style="width:18px;height:18px"><use href="#ic-camera"/></svg>AI 認出：<b>'+esc(r.recognized || '（無法辨識）')+'</b></div>';
   h += m.length ? '<div class="chips">' + m.map(x => '<span class="chip" onclick="searchFor(this.dataset.n)" data-n="'+esc(x.name)+'">'+esc(x.name)+'<i>'+Math.round((x.confidence||0)*100)+'%</i></span>').join('') + '</div>'
-               : '<div class="faint" style="font-size:13.5px">紀錄入面好似未買過呢件</div>';
+               : '<div class="faint" style="font-size:13.5px">紀錄中似乎未買過此貨品</div>';
   return h + '</div>';
 }
 
@@ -878,7 +878,7 @@ function renderAll(){
   $('allList').innerHTML = groups.map(g => {
     const sum = g.items.reduce((a,r) => a + r._amt, 0);
     return '<div class="month-h"><b>'+esc(g.key)+'</b><small>'+g.items.length+' 筆 · '+fmt(sum)+'</small></div><div class="group">' + g.items.map(rowHtml).join('') + '</div>';
-  }).join('') || emptyHtml('呢個篩選冇紀錄喔');
+  }).join('') || emptyHtml('此篩選沒有紀錄');
 }
 function buildFilters(){
   const years = uniq(RECORDS.map(r => yearOf(r.date))).sort().reverse();
@@ -961,7 +961,7 @@ function onPhoto(inp){
   const f = inp.files && inp.files[0]; if (!f) return;
   compress(f, b64 => {
     const pv = $('preview'); pv.src = 'data:image/jpeg;base64,' + b64; pv.style.display = 'block';
-    $('thinkMsg').textContent = photoMode === 'receipt' ? 'AI 讀緊收據…' : 'AI 識別中，幫你翻翻帳本…';
+    $('thinkMsg').textContent = photoMode === 'receipt' ? 'AI 正在讀取收據…' : 'AI 識別中，正在查閱帳本…';
     $('thinking').classList.add('show');
     const done = () => $('thinking').classList.remove('show');
     const fail = err => { done(); toast(err.message || String(err)); };
@@ -973,7 +973,7 @@ function onPhoto(inp){
         const m = aiResult.matches || [];
         $('q').value = m.length ? m[0].name : ((aiResult.keywords || [])[0] || aiResult.recognized || '');
         closeAllSheets(); switchView('vSearch'); renderSearch();
-        if (m.length) celebrate(); else toast('紀錄入面好似未買過呢件');
+        if (m.length) celebrate(); else toast('紀錄中似乎未買過此貨品');
       }).catch(fail);
     }
   });
@@ -986,7 +986,7 @@ function compress(file, cb, maxSide, quality){
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', quality || .82).split(',')[1]);
   };
-  img.onerror = () => toast('讀取唔到相片，請再試一次');
+  img.onerror = () => toast('無法讀取相片，請再試一次');
   img.src = url;
 }
 function fillFromReceipt(res){
@@ -1038,7 +1038,7 @@ function collectItems(){
 function autoTotal(){
   let sum = 0, used = 0;
   collectItems().forEach(o => { const q = num(o.qty), p = num(o.discount || o.price); if (!isNaN(q) && !isNaN(p)){ sum += q * p; used++; } });
-  if (!used){ toast('未有可以計算嘅數量 / 價錢'); return; }
+  if (!used){ toast('沒有可計算的數量 / 價錢'); return; }
   $('fTotal').value = fmt(sum);
 }
 function save(ev){
@@ -1054,7 +1054,7 @@ function save(ev){
     rec[k] = vals.join('\n');
   });
   if (!rec.date) return toast('請填寫日期');
-  if (!rec.item) return toast('最少要填一項貨品');
+  if (!rec.item) return toast('最少要填寫一項貨品');
   const btn = $('saveBtn'), pos = { clientX: ev ? ev.clientX : innerWidth/2, clientY: ev ? ev.clientY : innerHeight/2 };
   btn.disabled = true; btn.textContent = '儲存中…';
   run('saveRecord', rec).then(res => {
@@ -1065,7 +1065,7 @@ function save(ev){
 }
 function del(row){
   const r = RECORDS.find(x => x.row === row); if (!r) return;
-  if (!confirm('確定刪除 ' + r.date + '「' + r.item.split('\n')[0] + '」呢筆紀錄？\n（會刪除試算表上嘅整行）')) return;
+  if (!confirm('確定刪除 ' + r.date + '「' + r.item.split('\n')[0] + '」這筆紀錄？\n（會刪除試算表上的整行）')) return;
   run('deleteRecord', row, r.sig).then(() => { closeSheet('detail'); toast('已刪除'); load(); }).catch(err => toast(err.message));
 }
 
@@ -1138,7 +1138,7 @@ function renderSup(){
   const body = $('supBody');
   if (!supsLoaded){ body.innerHTML = '<div class="group">' + skeletonRows(3) + '</div>'; return; }
   if (supsLoaded === 'err'){ body.innerHTML = emptyHtml('讀取補充品失敗：請確認 Apps Script 已加入 Supplements.gs 並重新部署'); return; }
-  if (!SUPS.length){ body.innerHTML = emptyHtml('仲未加任何補充品', '<button class="btn primary" onclick="openSupForm()">新增第一款補充品</button>'); return; }
+  if (!SUPS.length){ body.innerHTML = emptyHtml('尚未加入任何補充品', '<button class="btn primary" onclick="openSupForm()">新增第一款補充品</button>'); return; }
 
   const owners = OWNERS.filter(o => SUPS.some(s => s.owner === o));
   if (supOwner !== '全部' && owners.indexOf(supOwner) === -1) supOwner = '全部';
@@ -1155,16 +1155,16 @@ function renderSup(){
     '<div class="card stat"><div class="k">每日合共</div><div class="v">'+pills+' 粒</div></div>' +
     '<div class="card stat"><div class="k">每月成本</div><div class="v">'+(monthly ? money2(monthly) : '–')+'</div></div></div>' +
     '<div class="sec-h"><h2>服用中</h2><span class="faint">'+active.length+' 款</span></div>' +
-    (active.length ? '<div class="sup-grid">' + active.sort(byName).map(supCard).join('') + '</div>' : '<p class="faint" style="margin:0 4px">冇服用中嘅補充品</p>') +
+    (active.length ? '<div class="sup-grid">' + active.sort(byName).map(supCard).join('') + '</div>' : '<p class="faint" style="margin:0 4px">沒有服用中的補充品</p>') +
     (stopped.length ? '<div class="sec-h"><h2>已停用</h2><span class="faint">'+stopped.length+' 款</span></div><div class="sup-grid">' + stopped.sort(byName).map(supCard).join('') + '</div>' : '') +
-    '<p class="faint" style="font-size:12.5px;margin:14px 4px 0">每月成本用折實價（冇就用原價或購買紀錄）÷ 每樽粒數 × 每日粒數 × 30 計。</p>';
+    '<p class="faint" style="font-size:12.5px;margin:14px 4px 0">每月成本以折實價（沒有則用原價或購買紀錄）÷ 每樽粒數 × 每日粒數 × 30 計。</p>';
 }
 function renderHomeSup(){
   const el = $('homeSup'); if (!el) return;
   if (!supsLoaded || supsLoaded === 'err' || !SUPS.length){ el.innerHTML = ''; return; }
   const active = SUPS.filter(s => !isStopped(s));
   const pills = active.reduce((a,s) => a + supInfo(s).daily, 0);
-  el.innerHTML = '<div class="sec-h"><h2>補充品</h2><button class="link" onclick="switchView(\'vSup\')">睇晒</button></div>' +
+  el.innerHTML = '<div class="sec-h"><h2>補充品</h2><button class="link" onclick="switchView(\'vSup\')">查看全部</button></div>' +
     '<div class="card supnote tap" onclick="switchView(\'vSup\')"><div class="top"><div class="stack">' +
     active.slice(0, 5).map(s => supAvatar(s, 36)).join('') + '</div>' +
     '<b>'+active.length+' 款服用中</b></div><div class="faint" style="font-size:14px">每日合共 '+pills+' 粒</div></div>';
@@ -1183,11 +1183,11 @@ function openSupDetail(id){
         '<div class="gph" data-id="'+esc(p)+'" onclick="viewPhoto(this)">'+(i === 0 && s.thumb ? '<img src="'+esc(s.thumb)+'" alt="">' : '<span class="sk"></span>')+'</div>').join('') + '</div>'
       : '<div style="display:flex;justify-content:center;padding:6px 0 4px">' + supAvatar(s, 64) + '</div>') +
     '<div style="text-align:center;margin:10px 0 4px"><div class="muted" style="font-size:14px">'+esc(s.brand || '')+(c.stopped ? (s.brand ? ' · ' : '') + '已停用' : '')+'</div></div>' +
-    '<div class="card kv" style="margin-top:10px"><div><b>'+c.dose+'</b><span>每次（粒）</span></div><div><b>'+c.times+'</b><span>每日次數</span></div><div><b>'+(c.per || '–')+'</b><span>每樽粒數</span></div><div><b>'+(c.bottleDays || '–')+'</b><span>一樽食幾日</span></div></div>' +
+    '<div class="card kv" style="margin-top:10px"><div><b>'+c.dose+'</b><span>每次（粒）</span></div><div><b>'+c.times+'</b><span>每日次數</span></div><div><b>'+(c.per || '–')+'</b><span>每樽粒數</span></div><div><b>'+(c.bottleDays || '–')+'</b><span>一樽可吃幾日</span></div><div><b>'+(num(s.stock) || '–')+'</b><span>存貨（粒）</span></div></div>' +
     '<div class="group" style="margin-top:12px">' +
       row('服用時間', c.slots.map(slotLabel).join('、')) +
       row('服用方法', esc(s.method || '')) +
-      row('食幾耐', esc(s.period || '')) +
+      row('服用多久', esc(s.period || '')) +
       row('開始日期', esc(s.startDate || '')) +
       row('存貨', esc(s.stockNote || '')) +
       row('屬於', ownerTag(s.owner)) +
@@ -1197,7 +1197,7 @@ function openSupDetail(id){
       (lastBuy ? '<div class="frow tap" style="cursor:pointer" data-n="'+esc(cleanName(lastBuy.line.item))+'" onclick="searchFor(this.dataset.n)"><label>上次買</label><span class="val">'+esc(lastBuy.rec.date)+' · '+esc(lastBuy.rec.shop || '')+' '+esc(lastBuy.line.discount || lastBuy.line.price || '')+'</span><svg class="i chev"><use href="#ic-chev"/></svg></div>' : '') +
     '</div>' +
     (s.note ? '<div class="flabel"><span>備註</span></div><div class="group note">'+esc(s.note)+'</div>' : '') +
-    '<div style="text-align:center;margin-top:14px"><button class="btn danger sm" onclick="delSup(\''+esc(s.id)+'\')">刪除呢款補充品</button></div>';
+    '<div style="text-align:center;margin-top:14px"><button class="btn danger sm" onclick="delSup(\''+esc(s.id)+'\')">刪除此款補充品</button></div>';
   $('sdFoot').innerHTML = (lastBuy ? '<button class="btn" data-n="'+esc(cleanName(lastBuy.line.item))+'" onclick="searchFor(this.dataset.n)">購買紀錄</button>' : '') +
     '<button class="btn dark" onclick="closeSheet(\'supDetail\');openSupForm(\''+esc(s.id)+'\')">編輯</button>';
   openSheet('supDetail');
@@ -1299,11 +1299,11 @@ function priceHint(){
 }
 function fillSupPrice(){
   const h = lastSupBuy();
-  if (!h) return toast('購買紀錄搵唔到呢款');
+  if (!h) return toast('購買紀錄中找不到此款');
   $('sPrice').value = h.line.price || ''; $('sDisc').value = h.line.discount || '';
   const k = h.line.karen, f = h.line.sifu;
   if (!ownerSel) { ownerSel = k && !f ? 'Karen' : f && !k ? 'SIFU' : ''; renderOwner(); }
-  toast('已用 ' + h.rec.date + ' 嘅購買紀錄');
+  toast('已用 ' + h.rec.date + ' 的購買紀錄');
 }
 function renderStatus(){
   $('sStatus').innerHTML = ['服用中','已停用'].map(x => '<span class="chip'+(x === statusSel ? ' on' : '')+'" onclick="statusSel=\''+x+'\';renderStatus()">'+x+'</span>').join('');
@@ -1317,7 +1317,7 @@ function setStep(id, v){ v = Math.max(1, Math.min(20, v)); $(id).textContent = v
 function step(id, d){ setStep(id, stepVal(id) + d); supPreview(); }
 function supPreview(){
   const per = num($('sPer').value), daily = stepVal('sDose') * stepVal('sTimes');
-  $('sPreview').textContent = '每日 ' + daily + ' 粒' + (per > 0 ? ' · 一樽夠食 ' + Math.floor(per / daily) + ' 日' : '');
+  $('sPreview').textContent = '每日 ' + daily + ' 粒' + (per > 0 ? ' · 一樽可吃 ' + Math.floor(per / daily) + ' 日' : '');
 }
 async function saveSupForm(){
   const name = $('sName').value.trim(); if (!name) return toast('請填寫名稱');
