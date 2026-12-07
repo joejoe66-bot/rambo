@@ -406,7 +406,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
 .scard .tag.karen,.sd-tags .tag.karen{background:var(--accent);color:#fff}
 .scard .tag.joe,.sd-tags .tag.joe{background:var(--ok);color:#fff}
 .scard .ln{font-size:13px;color:var(--text-2);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;padding:14px 4px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;padding:14px 4px}
 .kv div b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 .kv div span{font-size:12px;color:var(--text-2)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -1183,7 +1183,7 @@ function openSupDetail(id){
         '<div class="gph" data-id="'+esc(p)+'" onclick="viewPhoto(this)">'+(i === 0 && s.thumb ? '<img src="'+esc(s.thumb)+'" alt="">' : '<span class="sk"></span>')+'</div>').join('') + '</div>'
       : '<div style="display:flex;justify-content:center;padding:6px 0 4px">' + supAvatar(s, 64) + '</div>') +
     '<div style="text-align:center;margin:10px 0 4px"><div class="muted" style="font-size:14px">'+esc(s.brand || '')+(c.stopped ? (s.brand ? ' · ' : '') + '已停用' : '')+'</div></div>' +
-    '<div class="card kv" style="margin-top:10px"><div><b>'+c.dose+'</b><span>每次（粒）</span></div><div><b>'+c.times+'</b><span>每日次數</span></div><div><b>'+(c.per || '–')+'</b><span>每樽粒數</span></div><div><b>'+(c.bottleDays || '–')+'</b><span>一樽可吃幾日</span></div><div><b>'+(num(s.stock) || '–')+'</b><span>存貨（粒）</span></div></div>' +
+    '<div class="card kv" style="margin-top:10px"><div><b>'+c.dose+'</b><span>每次（粒）</span></div><div><b>'+c.times+'</b><span>每日次數</span></div><div><b>'+(c.per || '–')+'</b><span>每樽粒數</span></div><div><b>'+(num(s.stock) && c.per ? +(num(s.stock) / c.per).toFixed(1) : '–')+'</b><span>存貨（樽）</span></div></div>' +
     '<div class="group" style="margin-top:12px">' +
       row('服用時間', c.slots.map(slotLabel).join('、')) +
       row('服用方法', esc(s.method || '')) +
