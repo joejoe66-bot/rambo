@@ -1429,10 +1429,13 @@ renderSup(); updateNav();
   const btn = document.getElementById('langBtn');
   if (btn) btn.textContent = LANG === 'en' ? '中' : 'EN';
   window.toggleLang = function(){
-    try { localStorage.setItem('bbl-lang', LANG === 'en' ? 'zh' : 'en'); } catch (e) {}
-    location.reload();
+    const next = LANG === 'en' ? 'zh' : 'en'; let ok = false;
+    try { localStorage.setItem('bbl-lang', next); ok = localStorage.getItem('bbl-lang') === next; } catch (e) {}
+    if (ok || next === 'zh') { location.reload(); return; }
+    LANG = 'en'; if (btn) btn.textContent = '中'; startEN();
   };
-  if (LANG !== 'en') return;
+  if (LANG === 'en') startEN();
+  function startEN(){
   document.documentElement.lang = 'en';
 
   const D = {
@@ -1542,6 +1545,7 @@ renderSup(); updateNav();
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   const oc = window.confirm.bind(window); window.confirm = msg => oc(tr(String(msg)));
   const ctitle = document.getElementById('ctitle'); if (ctitle) ctitle.textContent = tr(ctitle.textContent);
+  }
 })();
 </script>
 </body>
