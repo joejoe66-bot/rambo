@@ -90,7 +90,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
   backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
   box-shadow:var(--shadow-lg), inset 0 0 0 .5px var(--line-2)}
 .tabbar button{position:relative;z-index:1;width:72px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font-size:11px;font-weight:550;color:var(--text-2);transition:color .25s}
+  font-size:11px;font-weight:550;color:var(--text-2);transition:color .25s;text-align:center;line-height:1.1}
 .tabbar button.on{color:var(--accent)}
 .tabbar .ind{position:absolute;z-index:0;top:6px;height:52px;border-radius:999px;background:var(--accent-soft);transition:left .45s var(--spring), width .45s var(--spring)}
 
@@ -477,8 +477,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
     <div class="brand"><span id="logoSide"></span>Buy Buy Love</div>
     <button class="nav" data-v="vHome" onclick="switchView('vHome')"><svg class="i"><use href="#ic-home"/></svg>首頁</button>
     <button class="nav" data-v="vSearch" onclick="goSearch(true)"><svg class="i"><use href="#ic-search"/></svg>搜尋</button>
-    <button class="nav" data-v="vAll" onclick="switchView('vAll')"><svg class="i"><use href="#ic-list"/></svg>紀錄</button>
-    <button class="nav" data-v="vSup" onclick="switchView('vSup')"><svg class="i"><use href="#ic-pill"/></svg>補充品</button>
+    <button class="nav" data-v="vAll" onclick="switchView('vAll')"><svg class="i"><use href="#ic-list"/></svg>Purchase Record</button>
+    <button class="nav" data-v="vSup" onclick="switchView('vSup')"><svg class="i"><use href="#ic-pill"/></svg>Karen’s Supplement</button>
   </aside>
 
   <main>
@@ -487,6 +487,7 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
       <div class="ctitle" id="ctitle"></div>
       <div class="sp"></div>
       <button class="icon-btn" id="camTop" aria-label="拍照找貨品" onclick="pickPhoto('search')"><svg class="i"><use href="#ic-camera"/></svg></button>
+      <button class="icon-btn lang-btn" id="langBtn" aria-label="中 / EN" onclick="toggleLang()">EN</button>
       <button class="icon-btn" id="refreshBtn" aria-label="重新整理" onclick="refreshAll()"><svg class="i"><use href="#ic-refresh"/></svg></button>
     </header>
 
@@ -544,8 +545,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
     </section>
 
     <!-- 全部紀錄 -->
-    <section class="view" id="vAll" data-title="紀錄">
-      <h1 class="lt">紀錄</h1>
+    <section class="view" id="vAll" data-title="Purchase Record">
+      <h1 class="lt">Purchase Record</h1>
       <p class="sub" id="allSub">按月份分組</p>
       <div class="filters">
         <div class="chips scroll" id="yearChips"></div>
@@ -555,8 +556,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
     </section>
 
     <!-- 補充品 -->
-    <section class="view" id="vSup" data-title="補充品">
-      <h1 class="lt">補充品</h1>
+    <section class="view" id="vSup" data-title="Karen’s Supplement">
+      <h1 class="lt">Karen’s Supplement</h1>
       <p class="sub" id="supSub">每日自動計算剩餘粒數及可服用多久</p>
       <div id="supBody"></div>
     </section>
@@ -568,8 +569,8 @@ main{padding:0 16px calc(120px + var(--safe-b));max-width:1120px;margin:0 auto}
   <span class="ind" id="ind"></span>
   <button data-v="vHome" onclick="switchView('vHome')"><svg class="i"><use href="#ic-home"/></svg>首頁</button>
   <button data-v="vSearch" onclick="goSearch(true)"><svg class="i"><use href="#ic-search"/></svg>搜尋</button>
-  <button data-v="vAll" onclick="switchView('vAll')"><svg class="i"><use href="#ic-list"/></svg>紀錄</button>
-  <button data-v="vSup" onclick="switchView('vSup')"><svg class="i"><use href="#ic-pill"/></svg>補充品</button>
+  <button data-v="vAll" onclick="switchView('vAll')"><svg class="i"><use href="#ic-list"/></svg>Purchase Record</button>
+  <button data-v="vSup" onclick="switchView('vSup')"><svg class="i"><use href="#ic-pill"/></svg>Karen’s Supplement</button>
 </nav>
 <button class="fab" id="fab" onclick="fabAction(event)" aria-label="新增"><svg class="i"><use href="#ic-plus"/></svg><span class="lbl" id="fabLbl">新增紀錄</span></button>
 
@@ -1172,7 +1173,7 @@ function renderHomeSup(){
   if (!supsLoaded || supsLoaded === 'err' || !SUPS.length){ el.innerHTML = ''; return; }
   const active = SUPS.filter(s => !isStopped(s));
   const pills = active.reduce((a,s) => a + supInfo(s).daily, 0);
-  el.innerHTML = '<div class="sec-h"><h2>補充品</h2><button class="link" onclick="switchView(\'vSup\')">查看全部</button></div>' +
+  el.innerHTML = '<div class="sec-h"><h2>Karen’s Supplement</h2><button class="link" onclick="switchView(\'vSup\')">查看全部</button></div>' +
     '<div class="card supnote tap" onclick="switchView(\'vSup\')"><div class="top"><div class="stack">' +
     active.slice(0, 5).map(s => supAvatar(s, 36)).join('') + '</div>' +
     '<b>'+active.length+' 款服用中</b></div><div class="faint" style="font-size:14px">每日合共 '+pills+' 粒</div></div>';
@@ -1415,6 +1416,133 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '
 let tt; function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
 
 renderSup(); updateNav();
+</script>
+<style>
+.lang-btn{width:auto;min-width:40px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--text);background:var(--surface-2)}
+</style>
+<script>
+/* ===== 中 / EN 語言切換：英文模式時把介面文字換成英文（使用者輸入的資料不變） ===== */
+(function(){
+  let LANG = 'zh';
+  try { LANG = localStorage.getItem('bbl-lang') || 'zh'; } catch (e) {}
+  window.BBL_LANG = LANG;
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = LANG === 'en' ? '中' : 'EN';
+  window.toggleLang = function(){
+    try { localStorage.setItem('bbl-lang', LANG === 'en' ? 'zh' : 'en'); } catch (e) {}
+    location.reload();
+  };
+  if (LANG !== 'en') return;
+  document.documentElement.lang = 'en';
+
+  const D = {
+    '首頁':'Home','搜尋':'Search','拍照找貨品':'Find by photo','重新整理':'Refresh','關閉':'Close','清除':'Clear',
+    '搜尋貨品，例如 DHA、酵素…':'Search items, e.g. DHA, enzymes…','搜尋貨品，例如 DHA、酵素':'Search items, e.g. DHA, enzymes',
+    '本月支出':'This month','今年支出':'This year','紀錄總數':'Records','最常去':'Top shop','最近購買':'Recent purchases',
+    '全部':'All','今年在哪間店買得最多':'Where you spent most this year','常買貨品':'Frequent items','點一下查看價錢紀錄':'Tap to see price history',
+    '以貨品為單位，查看何時買、在哪裡買、多少錢':'By item — when, where and how much','貨品、店舖、備註…':'Items, shops, notes…','貨品、店舖、備註':'Items, shops, notes',
+    '按月份分組':'Grouped by month','新增':'Add','新增紀錄':'New record','購買紀錄':'Purchase record','拍收據':'Scan receipt',
+    '日期':'Date','店舖':'Shop','例：屈臣氏':'e.g. Watsons','貨品':'Items','＋ 加一項':'＋ Add item','合共價錢':'Total','自動計算':'Auto-calc',
+    '備註':'Notes','例：會員日 9 折、替 Ms Kwan 代買':'e.g. 10% member discount, bought for Ms Kwan','取消':'Cancel','儲存':'Save','儲存中…':'Saving…',
+    '補充品':'Supplement','新增補充品':'New supplement','相片':'Photos','可拍攝包裝、成分表、說明':'Packaging, ingredients, directions',
+    '名稱':'Name','例：魚油':'e.g. Fish oil','品牌':'Brand','份量':'Dosage','每樽粒數':'Per bottle','每次服用':'Per dose','每日服用':'Times a day',
+    '減':'Less','加':'More','粒':'pcs','次':'times','存貨':'Stock','例：2 樽、150 粒':'e.g. 2 bottles, 150 pcs','屬於':'Belongs to',
+    '每樽價錢':'Price per bottle','用購買紀錄':'Use purchase record','原價':'Original','折實價':'Discounted','服用時間':'When to take',
+    '服用方法':'How to take','其他':'Other','例：配溫水、與鈣片相隔兩小時':'e.g. with warm water, 2 hours apart from calcium','服用期':'Period',
+    '開始日期':'Start date','服用多久':'How long','例：3 個月、長期':'e.g. 3 months, long-term','顏色':'Colour','例：醫生建議、副作用、成分重點…':'e.g. doctor’s advice, side effects, key ingredients…',
+    '貨品名稱':'Item name','總數量':'Qty','早':'AM','早上':'Morning','午':'Noon','中午':'Noon','晚':'PM','晚上':'Evening','睡前':'Bedtime',
+    '密碼':'Password','開始':'Start','輸入密碼開始使用（只需輸入一次）':'Enter the password to start (only once)',
+    '無法連接伺服器，請檢查網絡':'Can’t reach the server — check your connection','密碼錯誤，請重新輸入':'Wrong password, please try again','密碼錯誤':'Wrong password','發生錯誤':'Something went wrong',
+    '已更新':'Updated','上月沒有紀錄':'No records last month','其他／未填店舖':'Other / no shop','今年尚未有紀錄':'No records this year yet',
+    '尚未有紀錄，點右下角 ＋ 新增吧':'No records yet — tap ＋ to add one','試試搜尋':'Try searching',
+    '亦可點相機，拍下產品包裝，AI 會幫你找出以前的購買紀錄。':'Or tap the camera and photograph a product — AI will find your past purchases.',
+    '相關紀錄':'Related records','買過':'Bought','共':'Total','件':'items','最近':'Latest','最平':'Lowest','AI 認出：':'AI recognised: ',
+    '（無法辨識）':'(not recognised)','紀錄中似乎未買過此貨品':'Looks like you haven’t bought this before','此篩選沒有紀錄':'No records for this filter',
+    '全部店舖':'All shops','（未有貨品名稱）':'(no item name)','（未命名）':'(untitled)','刪除':'Delete','編輯':'Edit',
+    'AI 識別中…':'AI is identifying…','AI 正在讀取收據…':'AI is reading the receipt…','AI 識別中，正在查閱帳本…':'AI is identifying and checking your records…',
+    '無法讀取相片，請再試一次':'Couldn’t read the photo, please try again','已讀取收據，請核對後再儲存':'Receipt read — check it before saving',
+    '編輯紀錄':'Edit record','移除':'Remove','沒有可計算的數量 / 價錢':'Nothing to calculate (qty / price)','價錢':'Price',
+    '請填寫日期':'Please enter a date','最少要填寫一項貨品':'Add at least one item','已儲存 ✓':'Saved ✓','已儲存':'Saved','已刪除':'Deleted',
+    '飯前':'Before meals','飯後':'After meals','隨餐':'With meals','空腹':'Empty stomach','已停用':'Stopped','暫停':'Paused','服用中':'Taking',
+    '共用':'Shared','讀取補充品失敗：請確認 Apps Script 已加入 Supplements.gs 並重新部署':'Couldn’t load supplements — check Supplements.gs is added and redeployed',
+    '尚未加入任何補充品':'No supplements yet','新增第一款補充品':'Add your first supplement','每日合共':'Daily total','每月成本':'Monthly cost',
+    '沒有服用中的補充品':'Nothing being taken','每月成本以折實價（沒有則用原價或購買紀錄）÷ 每樽粒數 × 每日粒數 × 30 計。':'Monthly cost = discounted price (or original / purchase record) ÷ per bottle × daily amount × 30.',
+    '查看全部':'See all','每次（粒）':'Per dose','每日次數':'Times a day','存貨（樽）':'Stock (bottles)','每粒成本':'Cost per pc','上次買':'Last bought',
+    '刪除此款補充品':'Delete this supplement','編輯補充品':'Edit supplement','移除相片':'Remove photo','封面':'Cover','加相片':'Add photo',
+    '購買紀錄中找不到此款':'Not found in purchase records','請填寫名稱':'Please enter a name','狀態':'Status','屬於（篩選）':'Filter','–':'–'
+  };
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const WD = { '日':'Sun','一':'Mon','二':'Tue','三':'Wed','四':'Thu','五':'Fri','六':'Sat' };
+  const who = w => w === '2 人' ? '2 people' : w;
+  const unit = u => u === '匙' ? 'scoops' : 'pcs';
+  const P = [
+    [/^(\d{4})年(\d+)月(\d+)日 星期(.)$/, (m,y,mo,d,w) => WD[w] + ', ' + d + ' ' + MON[mo-1] + ' ' + y],
+    [/^(\d{4}) 年支出$/, (m,y) => y + ' spending'],
+    [/^(\d+) 月支出$/, (m,mo) => MON[mo-1] + ' spending'],
+    [/^比上月(少|多) (\d+)%$/, (m,a,p) => p + '% ' + (a === '少' ? 'less' : 'more') + ' than last month'],
+    [/^(\d+)月$/, (m,mo) => MON[mo-1]],
+    [/^(\d+)月(\d+)日$/, (m,mo,d) => d + ' ' + MON[mo-1]],
+    [/^(\d{4}) 年 (\d+) 月$/, (m,y,mo) => MON[mo-1] + ' ' + y],
+    [/^(\d+) 件$/, (m,n) => n + (n == 1 ? ' item' : ' items')],
+    [/^(\d+) 筆$/, (m,n) => n + (n == 1 ? ' record' : ' records')],
+    [/^(\d+) 筆 · (.+)$/, (m,n,a) => n + (n == 1 ? ' record · ' : ' records · ') + a],
+    [/^(.+) 等 (\d+) 項$/, (m,t,n) => t + ' · ' + n + ' items'],
+    [/^找不到「([\s\S]+)」，換個關鍵字試試？$/, (m,q) => 'No results for “' + q + '” — try another keyword?'],
+    [/^每次 ([\d.]+) 粒 · 每日 ([\d.]+) 次$/, (m,a,b) => a + ' per dose · ' + b + '× a day'],
+    [/^一樽 ([\d.]+) 日$/, (m,n) => n + ' days / bottle'],
+    [/^服用中 (\d+) 款 · 每日 ([\d.]+) 粒$/, (m,a,b) => a + ' taking · ' + b + ' a day'],
+    [/^(\d+) 款$/, (m,n) => n + (n == 1 ? ' item' : ' items')],
+    [/^([\d.]+) 粒$/, (m,n) => n + ' pcs'],
+    [/^(\d+) 款服用中$/, (m,n) => n + ' taking'],
+    [/^每日合共 ([\d.]+) 粒$/, (m,n) => n + ' a day in total'],
+    [/^約 (.+)$/, (m,a) => '≈ ' + a],
+    [/^每日 ([\d.]+) 粒( · 一樽可吃 (\d+) 日)?$/, (m,a,x,d) => a + ' a day' + (d ? ' · ' + d + ' days / bottle' : '')],
+    [/^(\d+) (樽|罐|包)（約? ?(\d+) (粒|匙)）· (.+?)每日 ([\d.]+) (粒|匙) · 可吃 (\d+) 日，吃到 (.+)$/,
+      (m,b,c,t,u,w,d,u2,days,end) => b + (c === '罐' ? ' tub' : ' bottle') + (b == 1 ? '' : 's') + ' (' + t + ' ' + unit(u) + ') · ' + who(w.trim()) + ' ' + d + ' ' + unit(u2) + '/day · lasts ' + days + ' days, until ' + end],
+    [/^已新增 (.+)$/, (m,n) => 'Added ' + n],
+    [/^已用 (.+) 的購買紀錄$/, (m,d) => 'Used the purchase record from ' + d],
+    [/^購買紀錄：(.+?) 原價 (.+) \/ 折實價 (.+)$/, (m,a,p,d) => 'Purchase record: ' + a + ' · Original ' + p + ' / Discounted ' + d],
+    [/^讀取失敗：([\s\S]+)$/, (m,e) => 'Failed to load: ' + e],
+    [/^確定刪除 (.+)「([\s\S]+)」這筆紀錄？\n（會刪除試算表上的整行）$/, (m,d,i) => 'Delete the record “' + i + '” (' + d + ')?\n(This deletes the whole row in the sheet)'],
+    [/^確定刪除「([\s\S]+)」？$/, (m,n) => 'Delete “' + n + '”?']
+  ];
+  function tr(s){
+    if (!s || !/[\u3400-\u9fff]/.test(s)) return s;
+    const t = s.trim(); if (!t) return s;
+    let out = null;
+    if (Object.prototype.hasOwnProperty.call(D, t)) out = D[t];
+    else for (const [re, fn] of P) { const m = t.match(re); if (m) { out = fn.apply(null, m); break; } }
+    if (out == null) { const g = t.replace(/(\d{1,2})月(\d{1,2})日/g, (m,mo,d) => d + ' ' + MON[mo-1]); if (g === t) return s; out = g; }
+    return s.replace(t, out);
+  }
+  window.trBBL = tr;
+  const ATTRS = ['placeholder','aria-label','title','data-title'];
+  const SKIP = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, OPTION:0 };
+  function walk(root){
+    if (root.nodeType === 3) { const v = tr(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; return; }
+    if (root.nodeType !== 1 || SKIP[root.tagName]) { if (root.nodeType === 1 && root.tagName === 'INPUT') fixAttrs(root); return; }
+    fixAttrs(root);
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: n => (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    let n; while ((n = tw.nextNode())) {
+      if (n.nodeType === 3) { const p = n.parentNode; if (p && p.tagName === 'TEXTAREA') continue; const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+      else fixAttrs(n);
+    }
+  }
+  function fixAttrs(el){
+    for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } }
+  }
+  walk(document.body);
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'characterData') walk(m.target);
+      else if (m.type === 'attributes') fixAttrs(m.target);
+      else m.addedNodes.forEach(walk);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  const oc = window.confirm.bind(window); window.confirm = msg => oc(tr(String(msg)));
+  const ctitle = document.getElementById('ctitle'); if (ctitle) ctitle.textContent = tr(ctitle.textContent);
+})();
 </script>
 </body>
 </html>
