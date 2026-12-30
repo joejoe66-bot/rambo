@@ -6,7 +6,8 @@
 <title>聊天報告簿</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#D97757"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="聊天報告簿">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<script>/* iPhone 的主畫面 app 不共用 Safari 的資料：用秘密連結打開時不載入 manifest，圖示就會帶著連結 */
+{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;if(!(ios&&location.hash.startsWith('#s=')))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">')}</script><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 剪紙色塊 + 變寬墨線：陶土橙主色、暖白紙、墨黑線 */
@@ -149,6 +150,10 @@ $('hero').innerHTML=art(0).map(([f,d])=>`<path fill="${f}" d="${d}"/>`).join('')
 
 /* ---------- 後台連線 ---------- */
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('crb-sync')||'null')}catch(e){}
+/* 秘密連結：# 後面的內容不會傳給 GitHub */
+const viaLink=()=>{const m=/^#s=([\w-]{20,200})\.([0-9a-f]{32,64})$/.exec(location.hash);if(!m)return false;cfg={url:'https://script.google.com/macros/s/'+m[1]+'/exec',key:m[2]};try{localStorage.setItem('crb-sync',JSON.stringify(cfg))}catch(e){}
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;if(!ios)history.replaceState(null,'',location.pathname);return true};viaLink();
+addEventListener('hashchange',()=>{if(viaLink()){syUI();sync()}});
 const unb64=t=>new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))],{type:'image/jpeg'});
 const api=async(fn,...args)=>{const x=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,key:cfg.key})});let j;try{j=await x.json()}catch(e){throw Error('reply')}if(j.error)throw Error(j.error);return j.ok};
 
@@ -353,7 +358,7 @@ const sync=async()=>{if(!cfg)return;if(sying){again=1;return}sying=1;clearTimeou
  st('已同步');$('sInfo').textContent='最後同步：'+new Date().toLocaleTimeString('zh-Hant',{hour:'2-digit',minute:'2-digit'})}
  catch(e){const m=e.message;st(m==='auth'?'密碼錯誤':navigator.onLine?'同步未完成':'離線');$('sInfo').textContent=m==='auth'?'密碼不對，請按「在這部裝置中斷連線」後重新輸入。':'暫時連不上後台。你的修改已存在這部裝置，連上後會自動補傳。'}
  sying=0;if(again){again=0;later()}};
-const syUI=()=>{$('sForm').hidden=!!cfg;$('sOn').hidden=!cfg;if(!cfg){st('設定同步');$('sInfo').textContent='手機和電腦輸入同一組網址和密碼，報告就會互相同步。每部裝置只需輸入一次。'}};
+const syUI=()=>{$('sForm').hidden=!!cfg;$('sOn').hidden=!cfg;if(!cfg){st('設定同步');$('sInfo').textContent='最簡單的方法是打開你的秘密連結，會自動連線。也可以在這裡輸入網址和密碼。'}};
 $('syncB').onclick=()=>{syUI();$('dSync').showModal()};$('sX').onclick=()=>$('dSync').close();$('sNow').onclick=sync;
 $('sOff').onclick=()=>{cfg=null;try{localStorage.removeItem('crb-sync')}catch(e){}$('sKey').value='';syUI()};
 $('sForm').onsubmit=async e=>{e.preventDefault();const c={url:$('sUrl').value.trim(),key:$('sKey').value.trim()};if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.url)){$('sInfo').textContent='網址不對：要以 https://script.google.com/ 開頭，以 /exec 結尾。';return}

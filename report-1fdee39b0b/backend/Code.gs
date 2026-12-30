@@ -22,6 +22,15 @@ function setup() {
   Logger.log('設定完成。請自己執行 showPassword 看密碼。');
 }
 
+/** 部署後填上部署作業 ID（只填在你自己的 Apps Script，不要放上 GitHub） */
+const DEPLOY_ID = '';
+
+/** 看秘密連結時執行這個。連結等於密碼，不要截圖或轉傳給別人 */
+function showLink() {
+  if (!DEPLOY_ID) throw new Error('請先填上 DEPLOY_ID');
+  Logger.log('https://joejoe66-bot.github.io/rambo/report-1fdee39b0b/#s=' + DEPLOY_ID + '.' + PropertiesService.getScriptProperties().getProperty('KEY'));
+}
+
 /** 看密碼時執行這個（畫面會顯示密碼，不要截圖給別人） */
 function showPassword() {
   const p = PropertiesService.getScriptProperties();
