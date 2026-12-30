@@ -1,7 +1,7 @@
 /**
  * 聊天報告簿 後台（Google Apps Script）
  * 文字存在 Google Sheet，截圖存在 Google Drive。
- * 第一次使用：執行 setup，然後在「執行記錄」抄下密碼，再部署成網頁應用程式。
+ * 第一次使用：執行 setup，再部署成網頁應用程式，然後執行 showPassword 抄下密碼。
  * 這個檔案沒有任何密碼；密碼只存在你自己的指令碼屬性。
  */
 const HEAD = ['id', '題目', '日期', '更新時間', '版本', '已刪除', '截圖數', '內容（請勿修改）'];
@@ -19,17 +19,17 @@ function setup() {
   }
   if (!p.getProperty('FOLDER')) p.setProperty('FOLDER', DriveApp.createFolder('聊天報告簿 截圖').getId());
   if (!p.getProperty('KEY')) p.setProperty('KEY', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40));
-  showPassword();
+  Logger.log('設定完成。請自己執行 showPassword 看密碼。');
 }
 
-/** 忘記密碼時執行這個 */
+/** 看密碼時執行這個（畫面會顯示密碼，不要截圖給別人） */
 function showPassword() {
   const p = PropertiesService.getScriptProperties();
   Logger.log('密碼：' + p.getProperty('KEY'));
   Logger.log('資料庫：https://docs.google.com/spreadsheets/d/' + p.getProperty('SHEET'));
 }
 
-/** 密碼外洩時執行這個，所有裝置都要重新輸入 */
+/** 密碼外洩時執行這個，所有裝置都要重新輸入；再執行 showPassword 看新密碼 */
 function changePassword() {
   PropertiesService.getScriptProperties().deleteProperty('KEY');
   setup();
