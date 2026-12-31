@@ -56,7 +56,7 @@ main{max-width:1400px;margin:auto;padding:20px 20px 60px;display:grid;grid-templ
 .sty{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 14px}
 .sw{display:flex;gap:6px}.sw button{width:36px;min-height:36px;padding:0;border:3px solid transparent;color:#141413}
 .sw [aria-pressed=true]{border-color:var(--ink)}
-#pv .seg button:not([aria-pressed=true]){background:var(--card)}.sw button:not([aria-pressed=true]){border-color:var(--soft);border-width:1.5px}.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:12px 0 0 10px}.seg button:last-child{border-radius:0 11px 13px 0}
+#pv .seg button:not([aria-pressed=true]){background:var(--card)}.sw button:not([aria-pressed=true]){border-color:var(--soft);border-width:1.5px}.seg{display:flex}.seg button{border-radius:0;padding-inline:13px}.seg button:first-child{border-radius:12px 0 0 10px}.seg button:last-child{border-radius:0 11px 13px 0}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sec{background:var(--card);border-radius:18px 14px 20px 13px;padding:16px;margin-bottom:16px}
 .sec.over{outline:3px dashed var(--hot)}
@@ -74,7 +74,7 @@ main{max-width:1400px;margin:auto;padding:20px 20px 60px;display:grid;grid-templ
 .lay{display:flex;align-items:center;gap:10px;margin-top:12px}.lay select{width:auto;min-height:44px}
 #more{width:100%;min-height:56px;font-weight:700;margin-bottom:16px}
 #pv{background:var(--desk);border-radius:22px 18px 24px 16px;padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-#pv canvas{display:block;width:100%;max-width:700px;margin:0 auto 16px;background:#fff;box-shadow:0 2px 0 #0002}
+#pages.phone canvas{max-width:430px!important;border-radius:14px}#pv canvas{display:block;width:100%;max-width:700px;margin:0 auto 16px;background:#fff;box-shadow:0 2px 0 #0002}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .tabs{display:none}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px 110px}#pv{background:none;padding:0}.tabs+*{scroll-margin:0}#tip{font-size:14px;padding:6px 16px}#pv{position:static;max-height:none}
@@ -107,7 +107,7 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <div class="act"><label style="display:flex;align-items:center;gap:8px">消息數目<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
 </section>
 <section id="pv" aria-label="報告預覽"><div class="ph"><h2 id="cnt">預覽</h2><button class="go" data-pdf>匯出 PDF</button></div><div class="sty"><div class="sw" id="sw" role="group" aria-label="報告顏色"></div>
-<div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.25">大字</button></div></div><div id="pages"></div></section>
+<div class="seg" role="group" aria-label="報告大小"><button data-fs="m">大字</button><button data-fs="x">特大字</button><button data-fs="a">A4 列印</button></div></div><div id="pages"></div></section>
 </main>
 <div class="tabs"><button data-v="e" aria-pressed="true">編輯</button><button data-v="p" aria-pressed="false">預覽</button><button class="go" data-pdf>匯出 PDF</button></div>
 
@@ -198,7 +198,8 @@ const box=im=>im.crop||{x:0,y:0,w:1,h:1};
 const ratio=(im,s=box(im))=>{const p=pics.get(im.id);return p?(s.h*p.naturalHeight)/(s.w*p.naturalWidth):1};
 
 /* ---------- 排版：預覽和 PDF 用同一套 ---------- */
-const PW=794,PH=1123,M=56,CW=PW-2*M,BOT=PH-64;
+/* m 手機大字、x 特大字：頁面是手機長度，在手機上不用放大；a 是 A4 列印 */
+const PW=794,FM={m:{h:1720,z:36,m:40},x:{h:1720,z:44,m:36},a:{h:1123,z:22,m:54}},fmt=r=>FM[r.fmt]?r.fmt:r.fs>1?'x':'m';
 const mc=el('canvas').getContext('2d');
 const F=(z,b)=>`${b?700:400} ${z}px "Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif`,FK=z=>`700 ${z}px "LXGW WenKai TC","Noto Serif TC",serif`;
 const NOS='，。、；：？！）」』】》…,.;:?!)%”’';
@@ -209,57 +210,55 @@ const wrap=(t,w,f)=>{mc.font=f;const out=[];for(const p of String(t).replace(/\r
 const tally=r=>{const q=r.sum||{},f=r.secs.filter(s=>(s.head||'').trim()||(s.text||'').trim()||s.imgs.length);return{pic:f.reduce((n,s)=>n+s.imgs.length,0),msg:Number.isFinite(q.n)?q.n:f.length,on:q.on!==false,text:(q.text||'').trim(),any:f.length}};
 const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
-const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs||1,z=15*fs,lh=z*1.72,cz=13*fs,cl=cz*1.55,pages=[[]];let y=0;
- const op=f=>pages[pages.length-1].push(f),np=()=>{pages.push([]);y=M},room=()=>BOT-y;
- const txt=(L,X,Y,f,c,h)=>op(x=>{x.font=f;x.fillStyle=c;x.textBaseline='middle';L.forEach((s,i)=>x.fillText(s,X,Y+h*(i+.5)))});
- const flow=(L,X,f,c,h)=>{let i=0;while(i<L.length){let n=Math.floor(room()/h);if(n<1||(n<2&&L.length-i>1)){np();continue}n=Math.min(n,L.length-i);txt(L.slice(i,i+n),X,y,f,c,h);y+=n*h;i+=n}};
+const layout=r=>{const T=TH[r.th]||TH[0],k=fmt(r),{h:PH,z,m:M}=FM[k],ph=k!=='a',CW=PW-2*M,lh=Math.round(z*1.62),cz=Math.round(z*.92),cl=Math.round(cz*1.55),hz=Math.round(z*1.32),BOT=PH-Math.round(z*1.9),pages=[[]];let y=0;
+ const op=f=>pages[pages.length-1].push(f),end=()=>pages[pages.length-1].h=ph?Math.min(PH,Math.round(y+z*1.9)):PH,room=()=>BOT-y;
+ const np=()=>{if(y<=M&&pages.length>1)return;end();pages.push([]);y=M};
+ /* 貼上的文字常帶 ** 和 #：整行的變成粗體小標題，其餘去掉符號 */
+ const para=(t,w,q=z,b0)=>String(t).replace(/\r/g,'').split('\n').flatMap(p=>{const m=/^\s*#{1,6}\s+(.+)$/.exec(p)||/^\s*\*\*([^*]+)\*\*\s*[:：]?\s*$/.exec(p),f=F(q,b0||!!m);return wrap(m?m[1].replace(/\*\*/g,''):p.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^(\s*)[-*•]\s+/,'$1・'),w,f).map(s=>({s,f}))});
+ const put=(L,X,Y,c,h)=>op(x=>{x.fillStyle=c;x.textBaseline='middle';L.forEach((l,i)=>{x.font=l.f;x.fillText(l.s,X,Y+h*(i+.5))})});
+ const flow=(L,X,c,h)=>{let i=0;while(i<L.length){if(y<=M&&!L[i].s.trim()){i++;continue}let n=Math.floor(room()/h);if(n<1||n<2&&L.length-i>1){np();continue}n=Math.min(n,L.length-i);if(i+n<L.length&&n>1&&/^700/.test(L[i+n-1].f)&&L[i+n-1].s)n--;put(L.slice(i,i+n),X,y,c,h);y+=n*h;i+=n}};
+ const box2=(Y,h)=>op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+4);x.lineTo(M+CW*.4,Y);x.lineTo(M+CW,Y+3);x.lineTo(M+CW-3,Y+h);x.lineTo(M+CW*.55,Y+h-3);x.lineTo(M+2,Y+h);x.fill()});
  /* 頁首 */
- const tl=wrap(r.title||'未命名報告',CW-250,FK(34*Math.min(fs,1.12))),th=42*Math.min(fs,1.12),mt=[r.to&&'呈　'+r.to,[r.from&&'報告人　'+r.from,fmtDate(r.date)].filter(Boolean).join('　　')].filter(Boolean),ml=mt.flatMap(s=>wrap(s,CW-250,F(14*fs))),hh=Math.max(148,34+tl.length*th+10+ml.length*24*fs+30);
- op(x=>{x.fillStyle=T.c;x.fillRect(0,0,PW,hh);x.save();const k=.37;x.translate(PW-M-600*k+16,hh/2-120*k);x.scale(k,k);for(const[f,d]of art(r.th||0)){x.fillStyle=f;x.fill(new Path2D(d))}x.restore()});
- txt(tl,M,34,FK(34*Math.min(fs,1.12)),K,th);txt(ml,M,34+tl.length*th+10,F(14*fs),K,24*fs);y=hh+30;
- if((r.ask||'').trim()){const L=wrap(r.ask.trim(),CW-44,F(z,1)),h=L.length*lh+cl+34;if(h<BOT-M){if(h>room())np();const Y=y;op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+4);x.lineTo(M+CW*.4,Y);x.lineTo(M+CW,Y+3);x.lineTo(M+CW-3,Y+h);x.lineTo(M+CW*.55,Y+h-3);x.lineTo(M+2,Y+h);x.fill()});txt(['想請示'],M+22,Y+12,F(cz,1),T.t,cl);txt(L,M+22,Y+16+cl,F(z,1),K,lh);y+=h+28}else{flow(wrap(r.ask.trim(),CW,F(z,1)),M,F(z,1),K,lh);y+=24}}
+ const tz=Math.round(z*(ph?1.55:1.6)),th=Math.round(tz*1.28),mz=Math.round(z*.86),mh=Math.round(mz*1.6),tw=ph?CW:CW-230,tl=wrap(r.title||'未命名報告',tw,FK(tz)).map(s=>({s,f:FK(tz)})),ml=[r.to&&'呈　'+r.to,r.from&&'報告人　'+r.from,fmtDate(r.date)].filter(Boolean).flatMap(s=>para(s,tw,mz)),t0=ph?162:36,hh=Math.max(ph?0:150,t0+tl.length*th+10+ml.length*mh+30);
+ op(x=>{x.fillStyle=T.c;x.fillRect(0,0,PW,hh);x.save();const a=ph?.5:.36;ph?x.translate(M-10,30):x.translate(PW-M-600*a+14,hh/2-120*a);x.scale(a,a);for(const[f,d]of art(r.th||0)){x.fillStyle=f;x.fill(new Path2D(d))}x.restore()});
+ put(tl,M,t0,K,th);put(ml,M,t0+tl.length*th+10,K,mh);y=hh+z;
+ if((r.ask||'').trim()){const p=z*.7,L=para(r.ask.trim(),CW-2*p,z,1),h=L.length*lh+cl+p*1.7;if(h<BOT-M){if(h>room())np();box2(y,h);put([{s:'想請示',f:F(cz,1)}],M+p,y+p*.7,T.t,cl);put(L,M+p,y+p*.8+cl,K,lh);y+=h+z}else{flow([{s:'想請示',f:F(z,1)}],M,T.t,lh);flow(para(r.ask.trim(),CW),M,K,lh);y+=z}}
+ const pic=(im,b,X,Y,W,H)=>op(x=>{const p=()=>{x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,10):x.rect(X,Y,W,H)};x.save();p();x.clip();drawImg(x,im,b,X,Y,W,H);x.restore();x.strokeStyle='#14141344';x.lineWidth=1.5;p();x.stroke()});
+ /* 太長的截圖切成幾截，每截都放大到看得清楚 */
+ const cut=im=>{const b=box(im),a=ratio(im);if(a<=(ph?2.45:2.9))return[b];const n=Math.ceil(a/(ph?1.95:2.1)),o=.025*b.h;return Array.from({length:n},(_,i)=>{const y0=Math.max(b.y,b.y+b.h*i/n-o);return{x:b.x,w:b.w,y:y0,h:Math.min(b.y+b.h,b.y+b.h*(i+1)/n)-y0}})};
  let no=0;
- r.secs.forEach((s,si)=>{const ims=s.imgs.filter(i=>pics.has(i.id)),body=(s.text||'').trim(),hd=(s.head||'').trim();if(!ims.length&&!body&&!hd)return;
-  const nums=ims.map(()=>++no),caps=ims.map((im,i)=>`圖${nums[i]}${im.cap.trim()?'　'+im.cap.trim():''}`);
-  /* 太長的截圖切成幾截，並排接著看 */
-  const cut=im=>{const b=box(im),a=ratio(im);if(a<=2.9)return[b];const n=Math.ceil(a/2.1),o=.025*b.h;return Array.from({length:n},(_,i)=>{const y0=Math.max(b.y,b.y+b.h*i/n-o);return{x:b.x,w:b.w,y:y0,h:Math.min(b.y+b.h,b.y+b.h*(i+1)/n)-y0}})};
-  const port=ims.map(i=>ratio(i)>1.15);
-  let lay=s.lay||'auto';if(lay==='auto')lay=ims.length===1&&port[0]&&body.length<420?'side':ims.length>1&&ims.some(i=>i.cap.trim().length>46)?'side':ims.length===1?1:port.filter(Boolean).length*2>ims.length?Math.min(3,ims.reduce((n,i)=>n+cut(i).length,0)):2;
-  const hl=hd?wrap(hd,CW-30,FK(22*fs)):[],hh=hl.length*30*fs;
-  const bh=body?wrap(body,CW,F(z)).length*lh:0,keep=!ims.length?Math.min(bh,lh*2)+10:lay==='side'&&ims.length===1?430:bh>lh*10?lh*4:bh+(port[0]?330:220);if(room()<hh+keep&&y>M)np();
-  if(hd){const Y=y;op(x=>{x.fillStyle=T.c;x.beginPath();const q=15*fs;x.moveTo(M+1,Y+hh/hl.length/2-q*.45);x.lineTo(M+q*.6,Y+hh/hl.length/2-q*.6);x.lineTo(M+q*1.15,Y+hh/hl.length/2-q*.2);x.lineTo(M+q,Y+hh/hl.length/2+q*.5);x.lineTo(M+q*.2,Y+hh/hl.length/2+q*.55);x.fill()});txt(hl,M+28,y,FK(22*fs),K,30*fs);y+=hh+8}
-  const pic=(im,b,X,Y,W,H)=>op(x=>{x.save();x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.clip();drawImg(x,im,b,X,Y,W,H);x.restore();x.strokeStyle='#14141333';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.stroke()});
-  if(lay==='side'&&ims.length&&!(ims.length===1&&cut(ims[0]).length>1)){
-   const one=ims.length===1,iw0=one?312:250,tx=M+iw0+28,tw=CW-iw0-28;
-   const bl=body?wrap(body,tw,F(z)):[];const inSide=one&&bl.length*lh<520;
-   if(body&&!inSide){flow(wrap(body,CW,F(z)),M,F(z),K,lh);y+=16}
-   ims.forEach((im,i)=>{cut(im).forEach((b,bi)=>{const a=ratio(im,b),mx=one?660:470;let h=Math.min(iw0*a,mx),w=h/a;const cL=bi?[`圖${nums[i]}（續）`]:wrap(caps[i],tw,F(z));let tH=(inSide?bl.length*lh+12:0)+cL.length*lh,need=Math.max(h,Math.min(tH,BOT-M));
-     if(need>room()){if(room()>h*.72&&room()>tH&&room()>300){h=room();w=h/a}else np()}
-     pic(im,b,M+(iw0-w)/2,y,w,h);let ty=y;if(inSide){txt(bl,tx,ty,F(z),K,lh);ty+=bl.length*lh+12}
-     const fit=Math.max(1,Math.floor((BOT-ty)/lh));txt(cL.slice(0,fit),tx,ty,F(z),inSide?'#5F5C52':K,lh);y+=Math.max(h,ty-y+Math.min(fit,cL.length)*lh);const rest=cL.slice(fit).join('');if(rest){np();flow(wrap(rest,CW,F(z)),M,F(z),K,lh)}y+=20})})
+ r.secs.forEach(s=>{const ims=s.imgs.filter(i=>pics.has(i.id)),body=(s.text||'').trim(),hd=(s.head||'').trim();if(!ims.length&&!body&&!hd)return;
+  const nums=ims.map(()=>++no),cap=i=>`圖${nums[i]}${ims[i].cap.trim()?'　'+ims[i].cap.trim():''}`;
+  const U=ims.flatMap((im,i)=>{const c=cut(im);return c.map((b,bi)=>({im,b,cap:bi?`圖${nums[i]}（續 ${bi+1}/${c.length}）`:cap(i)+(c.length>1?`（1/${c.length}）`:'')}))});
+  const port=U.filter(u=>ratio(u.im,u.b)>1.15).length*2>U.length,L0=s.lay||'auto';
+  let n=L0==='side'?1:L0==='auto'?(!ph&&U.length>1&&port?2:1):Math.min(+L0,ph?2:4);n=Math.max(1,Math.min(n,U.length||1));
+  const hl=hd?wrap(hd,CW-hz*1.15,FK(hz)):[],hlh=Math.round(hz*1.35),hH=hl.length*hlh,bl=body?para(body,CW):[];
+  if(room()<hH+(body?Math.min(bl.length,3)*lh:320)&&y>M)np();
+  if(hd){const Y=y;op(x=>{x.fillStyle=T.c;x.beginPath();const q=hz*.72,c=Y+hlh/2;x.moveTo(M+1,c-q*.45);x.lineTo(M+q*.6,c-q*.6);x.lineTo(M+q*1.15,c-q*.2);x.lineTo(M+q,c+q*.5);x.lineTo(M+q*.2,c+q*.55);x.fill()});put(hl.map(s=>({s,f:FK(hz)})),M+hz*1.15,y,K,hlh);y+=hH+z*.4}
+  if(L0==='side'&&!ph&&U.length){const iw=340,tx=M+iw+26,w2=CW-iw-26,one=U.length===1,tL=one?para(body,w2):[],inn=one&&tL.length*lh<620;
+   if(body&&!inn){flow(bl,M,K,lh);y+=z*.6}
+   for(const u of U){const a=ratio(u.im,u.b);let h=Math.min(iw*a,BOT-M),w=h/a;const cL=para(u.cap,w2,cz),hT=(inn?tL.length*lh+10:0);if(hT+cL.length*cl>BOT-M){flow(cL,M,K,cl);cL.length=0}const need=Math.max(h,hT+cL.length*cl);if(need>room())np();pic(u.im,u.b,M+(iw-w)/2,y,w,h);if(inn)put(tL,tx,y,K,lh);put(cL,tx,y+hT,'#4A4740',cl);y+=need+z}
   }else{
-   if(body){flow(wrap(body,CW,F(z)),M,F(z),K,lh);y+=14}
-   const U=ims.flatMap((im,i)=>{const c=cut(im);return c.map((b,bi)=>({im,b,cap:caps[i]+(c.length>1?`（${bi+1}/${c.length}）`:'')}))});
-   const n=lay==='side'?3:Math.max(1,+lay,U.length>1&&+lay===1&&U.length>ims.length?3:1);
-   for(let i=0;i<U.length;i+=n){const row=U.slice(i,i+n),g=18,cw=(CW-g*(n-1))/n,mW=n===1?CW:n===2?320:cw;
-    const cL=row.map(u=>wrap(u.cap,n===1?CW:cw,F(cz))),cH=Math.max(...cL.map(l=>l.length))*cl+8,full=BOT-M-cH;
-    const mxH=Math.min(full,n===1?620:n===2?700:(BOT-M)/2-cH-18);let H=Math.max(...row.map(u=>Math.min(mxH,Math.min(cw,mW)*ratio(u.im,u.b))));
-    if(H+cH>room()){if(room()-cH>H*.72&&room()-cH>200)H=room()-cH;else np()}
-    const used=row.length*cw+(row.length-1)*g,x0=M+(CW-used)/2;
-    row.forEach((u,j)=>{const a=ratio(u.im,u.b),h=Math.min(H,Math.min(cw,mW)*a),w=h/a,X=x0+j*(cw+g);pic(u.im,u.b,X+(cw-w)/2,y,w,h);const L=cL[j];const Y=y+H+8;op(x=>{x.font=F(cz);x.fillStyle='#4A4740';x.textBaseline='middle';const lw=Math.max(...L.map(s=>x.measureText(s).width)),lx=X+Math.max(0,(cw-lw)/2);L.forEach((s,k)=>x.fillText(s,lx,Y+cl*(k+.5)))})});
-    y+=H+cH+18}
+   if(body){flow(bl,M,K,lh);y+=z*.6}
+   if(n===1)for(const u of U){const a=ratio(u.im,u.b);let cL=para(u.cap,CW,cz,1);if(cL.length>4){flow(para(u.cap,CW),M,K,lh);y+=8;cL=[]}
+     const cH=cL.length?cL.length*cl+8:0,full=BOT-M-cH;let h=Math.min(CW*a,ph?full:Math.min(full,820));
+     if(h+cH>room()){if(room()-cH>h*.8&&room()-cH>300)h=room()-cH;else np()}
+     if(cL.length){put(cL,M,y,T.t,cl);y+=cH}const w=h/a;pic(u.im,u.b,M+(CW-w)/2,y,w,h);y+=h+z}
+   else for(let i=0;i<U.length;i+=n){const row=U.slice(i,i+n),g=18,cw=(CW-g*(n-1))/n,q=n>2?Math.min(cz,17):cz,ql=Math.round(q*1.5),cL=row.map(u=>para(u.cap,cw,q,1)),cH=Math.max(...cL.map(l=>l.length))*ql+8;
+     if(cH>PH*.35){row.forEach((u,j)=>{flow(para(u.cap,CW),M,K,lh);cL[j]=[]})}const c2=cL.some(l=>l.length)?cH:0,full=BOT-M-c2;let H=Math.min(full,Math.max(...row.map(u=>cw*ratio(u.im,u.b))));
+     if(H+c2>room()){if(room()-c2>H*.8&&room()-c2>240)H=room()-c2;else np()}
+     row.forEach((u,j)=>{const a=ratio(u.im,u.b),h=Math.min(H,cw*a),w=h/a,X=M+j*(cw+g);put(cL[j],X,y,T.t,ql);pic(u.im,u.b,X+(cw-w)/2,y+c2,w,h)});y+=c2+H+z}
   }
-  y+=22});
+  y+=z*.5});
  /* 總結 */
- const g=tally(r);if(g.on&&g.any){const L=g.text?wrap(g.text,CW-44,F(z)):[],bz=40*Math.min(fs,1.15),top=30*fs+bz*1.25+26,fit=top+L.length*lh+16,inBox=fit<BOT-M,h=inBox?fit:top+4;if(h>room())np();const Y=y;
-  op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+3);x.lineTo(M+CW*.6,Y);x.lineTo(M+CW,Y+4);x.lineTo(M+CW-2,Y+h-2);x.lineTo(M+CW*.35,Y+h);x.lineTo(M+3,Y+h-3);x.fill();
-   x.fillStyle=K;x.textBaseline='middle';x.font=FK(20*fs);x.fillText('總結',M+22,Y+14+15*fs);
-   let X=M+22;const by=Y+14+30*fs+bz*.62;x.font=F(z);x.fillText('合共',X,by+bz*.12);X+=x.measureText('合共').width+12;
-   for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+8;x.font=F(z);x.fillStyle=K;x.fillText(u,X,by+bz*.12);X+=x.measureText(u).width+34}});
-  if(inBox){txt(L,M+22,Y+top,F(z),K,lh);y+=h}else{y+=h+14;flow(wrap(g.text,CW,F(z)),M,F(z),K,lh)}}
- pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(11.5);x.textBaseline='middle';const a=(r.title||'未命名報告');x.fillText(a.length>34?a.slice(0,34)+'…':a,M,PH-34);const s=`${i+1} / ${pages.length}`;x.fillText(s,PW-M-x.measureText(s).width,PH-34)}));
+ const g=tally(r);if(g.on&&g.any){const p=z*.7,L=g.text?para(g.text,CW-2*p):[],bz=z*2,top=p+hz*1.35+bz*1.3+8,fit=top+L.length*lh+(L.length?p:0),inBox=fit<BOT-M,h=inBox?fit:top+4;if(h>room())np();const Y=y;box2(Y,h);
+  op(x=>{x.fillStyle=K;x.textBaseline='middle';x.font=FK(hz);x.fillText('總結',M+p,Y+p*.7+hz*.65);const by=Y+p*.7+hz*1.35+bz*.62;let X=M+p;const W=(t,f,c,d,gap)=>{x.font=f;x.fillStyle=c;x.fillText(t,X,by+d);X+=x.measureText(t).width+gap};
+   W('合共',F(z),K,bz*.12,z*.3);W(String(g.pic),FK(bz),T.t,0,z*.2);W('張圖片',F(z),K,bz*.12,z*.7);W(String(g.msg),FK(bz),T.t,0,z*.2);W('個消息',F(z),K,bz*.12,0)});
+  if(inBox){put(L,M+p,Y+top,K,lh);y+=h}else{y+=h+14;flow(para(g.text,CW),M,K,lh)}y+=z*.4}
+ end();
+ pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(Math.round(z*.6));x.textBaseline='middle';const s=`${i+1} / ${pages.length}`,Y=p.h-z*.85;x.fillText(s,PW-M-x.measureText(s).width,Y);const w=CW-x.measureText(s).width-30;let a=r.title||'未命名報告';while(a.length>2&&x.measureText(a).width>w)a=a.slice(0,-2)+'…';x.fillText(a,M,Y)}));
  return pages};
-const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
+const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(ops.h*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,ops.h);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
 const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'總結合共張圖片個消息圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
 
 /* ---------- 狀態 ---------- */
@@ -271,7 +270,7 @@ let dirty=0;const flush=()=>{clearTimeout(sT);if(!R)return Promise.resolve();try
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 const snap=()=>{const j=JSON.stringify(R);if(hist[hist.length-1]!==j)hist.push(j);if(hist.length>60)hist.shift();$('undo').disabled=false};
 const changed=()=>{dirty=1;if(cfg)st('等待同步');if(R.sample){/* 範例照樣可以改 */}draft();save();preview();sumU()};
-const preview=()=>{clearTimeout(pT);pT=setTimeout(async()=>{const me=++pvN;await fonts(R);if(me!==pvN)return;const P=layout(R),h=$('pages'),k=Math.min(1.6,Math.max(1,(devicePixelRatio||1)*.75))*(P.length>16?.6:1);while(h.children.length>P.length)h.lastChild.remove();P.forEach((p,i)=>{const c=h.children[i]||h.appendChild(el('canvas'));c.setAttribute('role','img');c.setAttribute('aria-label',`第 ${i+1} 頁預覽`);paint(c,p,k)});$('cnt').textContent=`預覽，共 ${P.length} 頁`},220)};
+const preview=()=>{clearTimeout(pT);pT=setTimeout(async()=>{const me=++pvN;await fonts(R);if(me!==pvN)return;const P=layout(R),h=$('pages');h.className=fmt(R)==='a'?'':'phone';const k=Math.min(1.6,Math.max(1,(devicePixelRatio||1)*.75))*(P.length>16?.6:1);while(h.children.length>P.length)h.lastChild.remove();P.forEach((p,i)=>{const c=h.children[i]||h.appendChild(el('canvas'));c.setAttribute('role','img');c.setAttribute('aria-label',`第 ${i+1} 頁預覽`);paint(c,p,k)});$('cnt').textContent=`預覽，共 ${P.length} 頁`},220)};
 const newSec=()=>({id:uid(),head:'',text:'',imgs:[],lay:'auto'});
 const blank=()=>{let f='';try{f=localStorage.getItem('crb-from')||''}catch(e){}return{id:uid(),title:'',to:'師父',from:f,date:today(),ask:'',th:0,fs:1,secs:[newSec()]}};
 const openR=async r=>{const need=r.secs.flatMap(s=>s.imgs.map(i=>i.id)).filter(i=>!pics.has(i));if(need.length>3)toast('正在讀取截圖…',0);for(let i=0;i<need.length;i+=5)await Promise.all(need.slice(i,i+5).map(load));if(need.length>3)$('toast').hidden=true;const miss=need.filter(i=>!pics.has(i)).length;if(miss)toast(`有 ${miss} 張截圖還沒下載，連上網絡後再打開這份報告`,6000);R=r;dirty=0;hist=[];$('undo').disabled=true;render()};
@@ -280,14 +279,14 @@ const openR=async r=>{const need=r.secs.flatMap(s=>s.imgs.map(i=>i.id)).filter(i
 for(const k of['title','to','from','date','ask']){$(k).addEventListener('focus',()=>R&&snap());$(k).addEventListener('input',e=>{R[k]=e.target.value;sumT();if(k==='from')try{localStorage.setItem('crb-from',R.from)}catch(e){}changed()})}
 $('title').placeholder='例如：與場地聯絡的進度';
 TH.forEach((t,i)=>$('sw').append(el('button',{title:t.n,'aria-label':t.n,style:'background:'+t.c,onclick(){snap();R.th=i;head();changed()}})));
-qa('[data-fs]').forEach(b=>b.onclick=()=>{snap();R.fs=+b.dataset.fs;head();changed()});
+qa('[data-fs]').forEach(b=>b.onclick=()=>{snap();R.fmt=b.dataset.fs;head();changed()});
 const sumT=()=>$('sum').textContent=[R.to&&'呈 '+R.to,R.from,fmtDate(R.date).replace(/^\d+年/,'').replace(/（.*/,''),R.ask?.trim()?'有請示':'加請示'].filter(Boolean).join('，');$('info').open=innerWidth>860;
 const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張圖片，${g.msg} 個消息`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').disabled=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
 const sumS=o=>{R.sum={...R.sum,...o};changed()};
 for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
 $('sumA').onclick=()=>{snap();sumS({n:null})};$('sumO').onchange=e=>{snap();sumS({on:e.target.checked})};
-const head=()=>{sumT();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===(R.fs||1)));$('tip').hidden=!R.sample};
+const head=()=>{sumT();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===fmt(R)));$('tip').hidden=!R.sample};
 const addFiles=async(s,files)=>{const f=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''));if(!f.length)return;const me=R;snap();let bad=0,n=0;for(const x of f){toast(`正在加入 ${++n} / ${f.length}`,0);try{const im=await importImg(x);s.imgs.push(im);if(me===R){changed();flush()}}catch(e){bad++}}if(me!==R)return;toast(bad?`有 ${bad} 張圖片打不開，其餘已加入`:`已加入 ${f.length} 張截圖`);secs();changed()};
 const mvA=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];secs();changed()};
 const thumb=(im,c=el('canvas'))=>{const b=box(im),a=ratio(im),H=Math.min(340,260*a),W=H/a;c.width=Math.max(20,W);c.height=H;drawImg(c.getContext('2d'),im,b,0,0,c.width,c.height);return c};
@@ -303,7 +302,7 @@ const secs=()=>{sumU();const h=$('secs');h.replaceChildren(...R.secs.map((s,i)=>
    el('textarea',{value:im.cap,placeholder:'圖片解釋','aria-label':'圖片解釋',rows:2,onfocus(){cur=i;snap()},oninput(e){im.cap=e.target.value;changed()}}),
    el('div',{className:'mv'},el('button',{textContent:'←','aria-label':'往前移',disabled:!j,onclick:()=>mvA(s.imgs,j,-1)}),el('button',{textContent:'編輯',onclick:()=>editImg(i,j)}),el('button',{textContent:'→','aria-label':'往後移',disabled:j===s.imgs.length-1,onclick:()=>mvA(s.imgs,j,1)}),el('button',{textContent:'✕','aria-label':'刪除截圖',onclick(){snap();s.imgs.splice(j,1);secs();changed();toast('已刪除截圖，可以按「復原」')}}))))),
   el('label',{className:'add'},el('span',{textContent:s.imgs.length?'再加截圖':'按這裡選截圖，可以一次選很多張；電腦也可以拖進來或直接貼上'}),file));const ad=d.lastChild;
- if(s.imgs.length){const sel=el('select',{id:'l-'+s.id,onchange(e){snap();s.lay=e.target.value;changed()}},...[['auto','自動'],['side','左圖右文'],['1','一行一張'],['2','一行兩張'],['3','一行三張'],['4','一行四張']].map(([v,t])=>el('option',{value:v,textContent:t})));sel.value=s.lay||'auto';const w=el('div',{className:'act'});d.append(w);w.append(ad,el('div',{className:'lay'},el('label',{textContent:'排版',htmlFor:sel.id}),sel))}
+ if(s.imgs.length){const sel=el('select',{id:'l-'+s.id,onchange(e){snap();s.lay=e.target.value;changed()}},...[['auto','自動'],['side','左圖右文（A4）'],['1','一行一張'],['2','一行兩張'],['3','一行三張'],['4','一行四張']].map(([v,t])=>el('option',{value:v,textContent:t})));sel.value=s.lay||'auto';const w=el('div',{className:'act'});d.append(w);w.append(ad,el('div',{className:'lay'},el('label',{textContent:'排版',htmlFor:sel.id}),sel))}
  d.onpointerdown=()=>cur=i;d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');cur=i;addFiles(s,e.dataTransfer.files)};
  return d}))};
 const render=()=>{head();secs();preview()};
@@ -352,8 +351,8 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 
 /* ---------- PDF ---------- */
 let busy=0;
-const pdf=async()=>{if(busy)return;busy=1;qa('[data-pdf]').forEach(b=>b.disabled=true);try{if(!window.jspdf)throw Error('lib');await fonts(R);const P=layout(R),d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true}),c=el('canvas');d.setProperties({title:R.title||'報告',author:R.from||''});
- for(let i=0;i<P.length;i++){toast(`正在製作第 ${i+1} / ${P.length} 頁`,0);await new Promise(r=>setTimeout(r,20));paint(c,P[i],2.2);if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,841.89,'p'+i,'FAST')}
+const pdf=async()=>{if(busy)return;busy=1;qa('[data-pdf]').forEach(b=>b.disabled=true);try{if(!window.jspdf)throw Error('lib');await fonts(R);const P=layout(R),Q=595.28/PW,d=new jspdf.jsPDF({unit:'pt',format:[595.28,P[0].h*Q],compress:true}),c=el('canvas');d.setProperties({title:R.title||'報告',author:R.from||''});
+ for(let i=0;i<P.length;i++){toast(`正在製作第 ${i+1} / ${P.length} 頁`,0);await new Promise(r=>setTimeout(r,20));paint(c,P[i],2.2);if(i)d.addPage([595.28,P[i].h*Q],P[i].h>=PW?'p':'l');d.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,P[i].h*Q,'p'+i,'FAST')}
  c.width=c.height=1;await give(fname('pdf'),d.output('blob'));toast('PDF 已準備好')}
  catch(e){toast(e.message==='lib'?'PDF 工具還沒載入，請檢查網絡後再試':e.message==='no-download'?'這裡不能下載，請在瀏覽器打開這一頁再試':'PDF 沒有存下來，請再按一次「匯出 PDF」',6000)}
  busy=0;qa('[data-pdf]').forEach(b=>b.disabled=false)};
