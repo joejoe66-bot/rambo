@@ -216,7 +216,7 @@ const tally=r=>{const q=r.sum||{},f=r.secs.filter(s=>(s.head||'').trim()||(s.tex
 const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
 let rawPage=false;
-const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon);let y=0;BOT=LP.on?PH-112:PH-64;
+const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon),two=face&&face.naturalWidth>face.naturalHeight*1.4;let y=0;BOT=!LP.on?PH-64:two?PH-132:PH-112;
  const op=f=>pages[pages.length-1].push(f),np=()=>{pages.push([]);y=M},room=()=>BOT-y;
  const txt=(L,X,Y,f,c,h)=>op(x=>{x.fillStyle=c;x.textBaseline='middle';L.forEach((s,i)=>{const b=s[0]==='\u0001';x.font=b?f.replace(/^400/,'700'):f;x.fillText(b?s.slice(1):s,X,Y+h*(i+.5))})});
  /* 貼上的文字常帶 ** 和 #：整行的變成粗體小標題，其餘去掉符號 */
@@ -269,7 +269,8 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  /* 謝謝師父 */
  if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),h=room()>=184?156:room()>=128?112:(np(),156),k=h/156;if(room()-h>=20)y+=20;const Y=y;
-  op(x=>{x.save();x.translate(PW-M,Y);x.scale(k,k);const fw=face?148*face.naturalWidth/face.naturalHeight:0;if(face)x.drawImage(face,-fw,1,fw,148);
+  op(x=>{x.save();x.translate(PW-M,Y);x.scale(k,k);/* 兩個姿勢的圖：左邊拿頁碼紙，右邊合十 */
+   const fw=!face?0:two?94:148*face.naturalWidth/face.naturalHeight;if(two){const w=face.naturalWidth/2,h=face.naturalHeight,g=164/h;x.drawImage(face,w,0,w,h,-fw/2-w*g*.4882,-15,w*g,164)}else if(face)x.drawImage(face,-fw,1,fw,148);
    x.font=FK(38);const tw=x.measureText(t).width,X=-fw-tw-56;x.fillStyle=K;x.textBaseline='middle';x.fillText(t,X,110);
    const hx=X+tw+20,hy=108;x.fillStyle='#D9695F';x.fill(new Path2D(`M${hx} ${hy+12}C${hx-18} ${hy-1} ${hx-12} ${hy-15} ${hx-1} ${hy-6}C${hx+8} ${hy-17} ${hx+19} ${hy-3} ${hx} ${hy+12}Z`));
    x.fillStyle=T.c;x.fill(new Path2D(ink([[X-14,149],[X+tw*.5,152],[-fw,148],[-fw*.45,151],[3,148]],[2,4.4,3,4.4,2])));x.restore()});y+=h}
@@ -278,6 +279,9 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
  pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告'),ti=a.length>30?a.slice(0,30)+'…':a,s=`${i+1} / ${n}`;
   if(!LP.on){x.fillText(ti,M,PH-34);x.fillText(s,PW-M-x.measureText(s).width,PH-34);return}
   /* 一條線從左邊走到頁碼紙，她托著臉靠在紙上 */
+  if(two){x.fillText(ti,M,PH-58);const W=face.naturalWidth/2,H=face.naturalHeight,g=.118*1058/H,X=PW-M-.8141*W*g,Y=PH-16-.9972*H*g,q=PH-34,e=X+.165*W*g,t2=s.length>6?s.replace(/ /g,''):s;
+   x.fillStyle=K;x.fill(new Path2D(ink([[M,q],[M+110,q-5],[M+240,q+3],[M+350,q],[M+404,q-9],[M+420,q-26],[M+403,q-37],[M+385,q-26],[M+399,q-7],[M+455,q+2],[M+540,q-4],[e+3,q+2]],[1.4,3.2,1.8,3,2.2,3.2,2,3,2,3.2,1.8,2.2])));
+   x.drawImage(face,0,0,W,H,X,Y,W*g,H*g);x.font=F(t2.length>4&&t2!==s?13.5:15.5,1);x.fillStyle=K;x.fillText(t2,X+.4853*W*g-x.measureText(t2).width/2,Y+.915*H*g);return}
   x.fillText(ti,M,PH-58);x.font=F(16,1);const tw=x.measureText(s).width,w=Math.max(78,tw+26),R=PW-M,Lx=R-w,ty=PH-46,by=PH-19,q=PH-33;
   const I=(P,W,c=K)=>{x.fillStyle=c;x.fill(new Path2D(ink(P,W)))};
   I([[M,q],[M+110,q-5],[M+240,q+3],[M+350,q],[M+404,q-9],[M+420,q-26],[M+403,q-37],[M+385,q-26],[M+399,q-7],[M+455,q+2],[M+540,q-4],[Lx,q]],[1.4,3.2,1.8,3,2.2,3.2,2,3,2,3.2,1.8,2.2]);
@@ -315,7 +319,7 @@ for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
 $('sumA').onclick=()=>{snap();sumS({n:null})};$('sumO').onchange=e=>{snap();sumS({on:e.target.checked})};
 const setPaper=p=>{snap();PAPER=R.paper={...paperOf(R),...p};try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}lpU();changed()};
-const lpU=()=>{const p=paperOf(R),f=pics.get(p.icon),c=$('lpC');$('lpOn').setAttribute('aria-pressed',!!p.on);$('lpL').hidden=!p.on;c.hidden=!f;$('lpT').textContent=f?'換頭像':'選頭像';if(f){const x=c.getContext('2d'),k=72/Math.max(f.naturalWidth,f.naturalHeight);x.clearRect(0,0,72,72);x.drawImage(f,36-f.naturalWidth*k/2,72-f.naturalHeight*k,f.naturalWidth*k,f.naturalHeight*k)}};
+const lpU=()=>{const p=paperOf(R),f=pics.get(p.icon),c=$('lpC');$('lpOn').setAttribute('aria-pressed',!!p.on);$('lpL').hidden=!p.on;c.hidden=!f;$('lpT').textContent=f?'換頭像':'選頭像';if(f){const x=c.getContext('2d'),W=f.naturalWidth>f.naturalHeight*1.4?f.naturalWidth/2:f.naturalWidth,k=72/Math.max(W,f.naturalHeight);x.clearRect(0,0,72,72);x.drawImage(f,0,0,W,f.naturalHeight,36-W*k/2,72-f.naturalHeight*k,W*k,f.naturalHeight*k)}};
 $('lpOn').onclick=()=>setPaper({on:!paperOf(R).on});
 $('lpI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await importImg(f);setPaper({on:true,icon:m.id});toast('已換上新頭像')}catch(x){toast('這張圖片打不開')}};
 const head=()=>{sumT();if(R.paper&&!R.sample){PAPER=R.paper;try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}}lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.fs>1)===(R.fs>1)));$('tip').hidden=!R.sample};
