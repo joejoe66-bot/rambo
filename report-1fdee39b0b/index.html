@@ -56,7 +56,8 @@ main{max-width:1400px;margin:auto;padding:20px 20px 60px;display:grid;grid-templ
 .sty{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 14px}
 .sw{display:flex;gap:6px}.sw button{width:36px;min-height:36px;padding:0;border:3px solid transparent;color:#141413}
 .sw [aria-pressed=true]{border-color:var(--ink)}
-#pv .seg button:not([aria-pressed=true]){background:var(--card)}.sw button:not([aria-pressed=true]){border-color:var(--soft);border-width:1.5px}.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:12px 0 0 10px}.seg button:last-child{border-radius:0 11px 13px 0}
+#pv .seg button:not([aria-pressed=true]){background:var(--card)}.sw button:not([aria-pressed=true]){border-color:var(--soft);border-width:1.5px}.lp{display:flex;gap:10px;margin:0 0 14px}.lp button{background:var(--card)}.lp [aria-pressed=true]{background:var(--ink);color:var(--bg)}.lp [aria-pressed=true]::before{content:'✓ '}.lp .add{margin:0;min-height:44px;padding:2px 16px;gap:8px}.lp canvas{width:36px;height:36px}#pv .lp span{white-space:nowrap}#pv .lp canvas{width:36px;height:36px;flex:none;margin:0;background:none;box-shadow:none}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:12px 0 0 10px}.seg button:last-child{border-radius:0 11px 13px 0}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sec{background:var(--card);border-radius:18px 14px 20px 13px;padding:16px;margin-bottom:16px}
 .sec.over{outline:3px dashed var(--hot)}
@@ -107,7 +108,7 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <div class="act"><label style="display:flex;align-items:center;gap:8px">消息數目<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
 </section>
 <section id="pv" aria-label="報告預覽"><div class="ph"><h2 id="cnt">預覽</h2><button class="go" data-pdf>匯出 PDF</button></div><div class="sty"><div class="sw" id="sw" role="group" aria-label="報告顏色"></div>
-<div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.25">大字</button></div></div><div id="pages"></div></section>
+<div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.25">大字</button></div></div><div class="lp"><button id="lpOn" aria-pressed="false">專屬信紙</button><label class="add" id="lpL"><canvas id="lpC" width="72" height="72" hidden></canvas><span id="lpT">選頭像</span><input type="file" id="lpI" accept="image/*"></label></div><div id="pages"></div></section>
 </main>
 <div class="tabs"><button data-v="e" aria-pressed="true">編輯</button><button data-v="p" aria-pressed="false">預覽</button><button class="go" data-pdf>匯出 PDF</button></div>
 
@@ -200,7 +201,10 @@ const box=im=>im.crop||{x:0,y:0,w:1,h:1};
 const ratio=(im,s=box(im))=>{const p=pics.get(im.id);return p?(s.h*p.naturalHeight)/(s.w*p.naturalWidth):1};
 
 /* ---------- 排版：預覽和 PDF 用同一套 ---------- */
-const PW=794,PH=1123,M=42,CW=PW-2*M,BOT=PH-64;
+const PW=794,PH=1123,M=42,CW=PW-2*M;let BOT=PH-64;
+/* 專屬信紙：on 開關、icon 頭像圖片（只存在你的裝置和雲端，不在程式裡） */
+let PAPER=null;try{PAPER=JSON.parse(localStorage.getItem('crb-paper')||'null')}catch(e){}
+const paperOf=r=>r.paper||PAPER||{},imgIds=r=>[...r.secs.flatMap(s=>s.imgs.map(i=>i.id)),...[paperOf(r).icon].filter(Boolean)];
 const mc=el('canvas').getContext('2d');
 const F=(z,b)=>`${b?700:400} ${z}px "Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif`,FK=z=>`700 ${z}px "LXGW WenKai TC","Noto Serif TC",serif`;
 const NOS='，。、；：？！）」』】》…,.;:?!)%”’';
@@ -212,7 +216,7 @@ const tally=r=>{const q=r.sum||{},f=r.secs.filter(s=>(s.head||'').trim()||(s.tex
 const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
 let rawPage=false;
-const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]];let y=0;
+const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon);let y=0;BOT=LP.on?PH-96:PH-64;
  const op=f=>pages[pages.length-1].push(f),np=()=>{pages.push([]);y=M},room=()=>BOT-y;
  const txt=(L,X,Y,f,c,h)=>op(x=>{x.fillStyle=c;x.textBaseline='middle';L.forEach((s,i)=>{const b=s[0]==='\u0001';x.font=b?f.replace(/^400/,'700'):f;x.fillText(b?s.slice(1):s,X,Y+h*(i+.5))})});
  /* 貼上的文字常帶 ** 和 #：整行的變成粗體小標題，其餘去掉符號 */
@@ -263,10 +267,25 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
    let X=M+22;const by=Y+12+30*fs+bz*.62;x.font=F(sz);x.fillText('合共',X,by+1);X+=x.measureText('合共').width+8;
    for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
- pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告');x.fillText(a.length>30?a.slice(0,30)+'…':a,M,PH-34);const s=`${i+1} / ${pages.length}`;x.fillText(s,PW-M-x.measureText(s).width,PH-34)}));
+ /* 謝謝師父 */
+ if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),h=room()>=176?150:room()>=122?108:(np(),150),k=h/150;y+=room()-h>=16?16:0;const Y=y;
+  op(x=>{x.save();x.translate(PW-M,Y);x.scale(k,k);const fw=face?150*face.naturalWidth/face.naturalHeight:0;x.font=FK(38);const tw=x.measureText(t).width,w=tw+92,X=-fw-w-(face?30:4);
+   x.fillStyle=T.p;x.fill(new Path2D(`M${X+4} 30L${X+w*.45} 24L${X+w-3} 29L${X+w} 62${face?`L${X+w+26} 84L${X+w-2} 88`:''}L${X+w-5} 114L${X+w*.5} 119L${X+2} 113Z`));
+   x.fillStyle=K;x.textBaseline='middle';x.fillText(t,X+26,72);
+   const hx=X+26+tw+24,hy=70;x.fillStyle='#E2706A';x.fill(new Path2D(`M${hx} ${hy+13}C${hx-20} ${hy-1} ${hx-13} ${hy-17} ${hx-1} ${hy-7}C${hx+9} ${hy-19} ${hx+21} ${hy-3} ${hx} ${hy+13}Z`));
+   x.fill(new Path2D(ink([[X+26,98],[X+26+tw*.4,102],[X+26+tw,97]],[2,5,2])));
+   if(face)x.drawImage(face,-fw,0,fw,150);x.restore()});y+=h}
+ const n=pages.length;
+ if(LP.on)pages.forEach((p,i)=>p.unshift(x=>{x.fillStyle='#FFFCF4';x.fillRect(0,0,PW,PH);x.fillStyle=T.c;const a=18,b=PW-18,c=PH-18,L=(...q)=>x.fill(new Path2D(ink(...q)));
+  L([[a,i?a+6:150],[a-2,PH*.3],[a+2,PH*.62],[a,c-6]],[1.5,3,2,3]);L([[b,i?a+6:150],[b+2,PH*.35],[b-2,PH*.7],[b,c-6]],[3,1.8,3,1.5]);L([[a+6,c],[PW*.3,c+2],[PW*.66,c-2],[b-6,c]],[2,3,1.6,3]);if(i)L([[a+6,a],[PW*.36,a-2],[PW*.7,a+2],[b-6,a]],[3,1.6,3,2])}));
+ pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告'),ti=a.length>30?a.slice(0,30)+'…':a;
+  if(!LP.on){x.fillText(ti,M,PH-34);const s=`${i+1} / ${n}`;x.fillText(s,PW-M-x.measureText(s).width,PH-34);return}
+  x.fillText(ti,M,PH-43);const s=`${i+1} / ${n}`,fh=58,fw=face?fh*face.naturalWidth/face.naturalHeight:0;x.font=F(17,1);const w=x.measureText(s).width,X=PW-M-fw-w-(face?34:22),Y=PH-60;
+  x.fillStyle=T.p;x.fill(new Path2D(`M${X} ${Y+2}L${X+w*.6} ${Y}L${X+w+22} ${Y+2}L${X+w+22} ${Y+12}${face?`L${X+w+31} ${Y+19}L${X+w+21} ${Y+22}`:''}L${X+w+20} ${Y+32}L${X+w*.5} ${Y+34}L${X+2} ${Y+32}Z`));x.fillStyle=K;x.fillText(s,X+11,Y+17.5);
+  if(face)x.drawImage(face,PW-M-fw,PH-22-fh,fw,fh)}));
  return pages};
 const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
-const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'總結合共張圖片個消息圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
+const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張圖片個消息圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
 
 /* ---------- 狀態 ---------- */
 let R=null,hist=[],pT,sT,pvN=0;
@@ -279,8 +298,8 @@ const snap=()=>{const j=JSON.stringify(R);if(hist[hist.length-1]!==j)hist.push(j
 const changed=()=>{dirty=1;if(cfg)st('等待同步');if(R.sample){/* 範例照樣可以改 */}draft();save();preview();sumU()};
 const preview=()=>{clearTimeout(pT);pT=setTimeout(async()=>{const me=++pvN;await fonts(R);if(me!==pvN)return;const P=layout(R),h=$('pages'),k=Math.min(1.6,Math.max(1,(devicePixelRatio||1)*.75))*(P.length>16?.6:1);while(h.children.length>P.length)h.lastChild.remove();P.forEach((p,i)=>{const c=h.children[i]||h.appendChild(el('canvas'));c.setAttribute('role','img');c.setAttribute('aria-label',`第 ${i+1} 頁預覽`);paint(c,p,k)});$('cnt').textContent=`預覽，共 ${P.length} 頁`},220)};
 const newSec=()=>({id:uid(),head:'',text:'',imgs:[],lay:'auto'});
-const blank=()=>{let f='';try{f=localStorage.getItem('crb-from')||''}catch(e){}return{id:uid(),title:'',to:'師父',from:f,date:today(),ask:'',th:0,fs:1,secs:[newSec()]}};
-const openR=async r=>{const need=r.secs.flatMap(s=>s.imgs.map(i=>i.id)).filter(i=>!pics.has(i));if(need.length>3)toast('正在讀取截圖…',0);for(let i=0;i<need.length;i+=5)await Promise.all(need.slice(i,i+5).map(load));if(need.length>3)$('toast').hidden=true;const miss=need.filter(i=>!pics.has(i)).length;if(miss)toast(`有 ${miss} 張截圖還沒下載，連上網絡後再打開這份報告`,6000);R=r;dirty=0;hist=[];$('undo').disabled=true;render()};
+const blank=()=>{let f='';try{f=localStorage.getItem('crb-from')||''}catch(e){}return{id:uid(),title:'',to:'師父',from:f,date:today(),ask:'',th:0,fs:1,...(PAPER?{paper:PAPER}:{}),secs:[newSec()]}};
+const openR=async r=>{const need=imgIds(r).filter(i=>!pics.has(i));if(need.length>3)toast('正在讀取截圖…',0);for(let i=0;i<need.length;i+=5)await Promise.all(need.slice(i,i+5).map(load));if(need.length>3)$('toast').hidden=true;const miss=need.filter(i=>!pics.has(i)).length;if(miss)toast(`有 ${miss} 張截圖還沒下載，連上網絡後再打開這份報告`,6000);R=r;dirty=0;hist=[];$('undo').disabled=true;render()};
 
 /* ---------- 編輯介面 ---------- */
 for(const k of['title','to','from','date','ask']){$(k).addEventListener('focus',()=>R&&snap());$(k).addEventListener('input',e=>{R[k]=e.target.value;sumT();if(k==='from')try{localStorage.setItem('crb-from',R.from)}catch(e){}changed()})}
@@ -293,7 +312,11 @@ const sumS=o=>{R.sum={...R.sum,...o};changed()};
 for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
 $('sumA').onclick=()=>{snap();sumS({n:null})};$('sumO').onchange=e=>{snap();sumS({on:e.target.checked})};
-const head=()=>{sumT();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.fs>1)===(R.fs>1)));$('tip').hidden=!R.sample};
+const setPaper=p=>{snap();PAPER=R.paper={...paperOf(R),...p};try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}lpU();changed()};
+const lpU=()=>{const p=paperOf(R),f=pics.get(p.icon),c=$('lpC');$('lpOn').setAttribute('aria-pressed',!!p.on);$('lpL').hidden=!p.on;c.hidden=!f;$('lpT').textContent=f?'換頭像':'選頭像';if(f){const x=c.getContext('2d'),k=72/Math.max(f.naturalWidth,f.naturalHeight);x.clearRect(0,0,72,72);x.drawImage(f,36-f.naturalWidth*k/2,72-f.naturalHeight*k,f.naturalWidth*k,f.naturalHeight*k)}};
+$('lpOn').onclick=()=>setPaper({on:!paperOf(R).on});
+$('lpI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await importImg(f);setPaper({on:true,icon:m.id});toast('已換上新頭像')}catch(x){toast('這張圖片打不開')}};
+const head=()=>{sumT();if(R.paper&&!R.sample){PAPER=R.paper;try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}}lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.fs>1)===(R.fs>1)));$('tip').hidden=!R.sample};
 const addFiles=async(s,files)=>{const f=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''));if(!f.length)return;const me=R;snap();let bad=0,n=0;for(const x of f){toast(`正在加入 ${++n} / ${f.length}`,0);try{const im=await importImg(x);s.imgs.push(im);if(me===R){changed();flush()}}catch(e){bad++}}if(me!==R)return;toast(bad?`有 ${bad} 張圖片打不開，其餘已加入`:`已加入 ${f.length} 張截圖`);secs();changed()};
 const mvA=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];secs();changed()};
 const thumb=(im,c=el('canvas'))=>{const b=box(im),a=ratio(im),H=Math.min(340,260*a),W=H/a;c.width=Math.max(20,W);c.height=H;drawImg(c.getContext('2d'),im,b,0,0,c.width,c.height);return c};
@@ -352,9 +375,9 @@ $('oX').onclick=()=>$('dOut').close();
 $('oS').onclick=()=>navigator.share({files:[OF]}).then(()=>$('dOut').close()).catch(e=>{if(e.name!=='AbortError')toast('這部裝置不能分享，請改按「下載」')});
 $('oD').onclick=()=>{const a=el('a',{href:URL.createObjectURL(OF),download:OF.name});document.body.append(a);a.click();a.remove();$('dOut').close()};
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-$('bk').onclick=async()=>{try{const im={};for(const s of R.secs)for(const i of s.imgs)im[i.id]=await b64(await get('images',i.id));await give(fname('json'),new Blob([JSON.stringify({app:'chat-report-book',report:R,images:im})],{type:'application/json'}));toast('備份已準備好')}catch(e){toast('備份沒有下載成功，請再試一次')}};
+$('bk').onclick=async()=>{try{const im={};for(const id of imgIds(R)){const b=await get('images',id);if(b)im[id]=await b64(b)}await give(fname('json'),new Blob([JSON.stringify({app:'chat-report-book',report:R,images:im})],{type:'application/json'}));toast('備份已準備好')}catch(e){toast('備份沒有下載成功，請再試一次')}};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chat-report-book')throw 0;const map={};for(const id in d.images){const u=d.images[id];if(!/^data:image\/(jpeg|png|webp|gif);base64,/.test(u))throw 0;const bin=atob(u.split(',')[1]),a=Uint8Array.from(bin,c=>c.charCodeAt(0));map[id]=uid();await put('images',map[id],new Blob([a],{type:/^data:([^;]+)/.exec(u)[1]}))}
- const r=d.report;r.id=uid();delete r.at;await flush();r.secs.forEach(s=>s.imgs=s.imgs.filter(i=>map[i.id]).map(i=>({...i,id:map[i.id]})));$('dList').close();await openR(r);flush();toast('已匯入備份')}catch(x){toast('這個檔案不是聊天報告簿的備份')}};
+ const r=d.report;r.id=uid();delete r.at;await flush();r.secs.forEach(s=>s.imgs=s.imgs.filter(i=>map[i.id]).map(i=>({...i,id:map[i.id]})));if(r.paper?.icon)r.paper={...r.paper,icon:map[r.paper.icon]};$('dList').close();await openR(r);flush();toast('已匯入備份')}catch(x){toast('這個檔案不是聊天報告簿的備份')}};
 
 /* ---------- PDF ---------- */
 let busy=0;
@@ -416,7 +439,7 @@ const sample=async()=>{const dt=(id,cap,marks=[])=>({id,cap,crop:null,marks});
 let syT,sying=0,again=0;const later=()=>{if(!cfg)return;clearTimeout(syT);syT=setTimeout(sync,2500)};
 const st=t=>{$('syncB').textContent=t};
 const empty=r=>r.sample||!(r.title||r.ask||r.sum?.text||r.secs.some(s=>s.head||s.text||s.imgs.length));
-const push=async(r,rev)=>{for(const s of r.secs)for(const i of s.imgs)if(!await get('meta','i-'+i.id)){const b=await get('images',i.id);if(!b)continue;await api('putImage',i.id,(await b64(b)).split(',')[1]);await put('meta','i-'+i.id,1)}
+const push=async(r,rev)=>{for(const id of imgIds(r))if(!await get('meta','i-'+id)){const b=await get('images',id);if(!b)continue;await api('putImage',id,(await b64(b)).split(',')[1]);await put('meta','i-'+id,1)}
  const x=await api('saveReport',r,rev);if(!x.conflict)await put('meta',r.id,{rev:x.rev,at:r.at});return x};
 const pull=async id=>{const x=await api('getReport',id),now=await get('reports',id),m=await get('meta',id);if(R&&R.id===id&&dirty||now&&(!m||now.at!==m.at))return;
  await put('reports',id,x.report);await put('meta',id,{rev:x.rev,at:x.report.at});if(R&&R.id===id){const a=document.activeElement?.id;await openR(JSON.parse(JSON.stringify(x.report)));if(a)$(a)?.focus({preventScroll:true})}};
