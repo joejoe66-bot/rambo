@@ -138,7 +138,6 @@ dialog::backdrop{background:#141413b0}
 <div class="row"><button id="oS" class="go">分享（WhatsApp、微信等）</button><button id="oD">下載</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="jspdf.umd.min.js" defer></script>
 <script>
 {
 const $=i=>document.getElementById(i),qa=s=>[...document.querySelectorAll(s)];
@@ -167,7 +166,7 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem('crb-sync')||'null')}catch(
 const viaLink=()=>{const m=/^#s=([\w-]{20,200})\.([0-9a-f]{32,64})$/.exec(location.hash);if(!m)return false;cfg={url:'https://script.google.com/macros/s/'+m[1]+'/exec',key:m[2]};try{localStorage.setItem('crb-sync',JSON.stringify(cfg))}catch(e){}
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;if(!ios)history.replaceState(null,'',location.pathname);return true};viaLink();
 addEventListener('hashchange',()=>{if(viaLink()){syUI();sync()}});
-const unb64=t=>new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+const unb64=t=>{const a=Uint8Array.from(atob(t),c=>c.charCodeAt(0));return new Blob([a],{type:a[0]===137?'image/png':a[0]===82?'image/webp':a[0]===71?'image/gif':'image/jpeg'})};
 const api=async(fn,...args)=>{const x=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,key:cfg.key})});let j;try{j=await x.json()}catch(e){throw Error('reply')}if(j.error)throw Error(j.error);return j.ok};
 
 /* ---------- 儲存 ---------- */
@@ -182,13 +181,16 @@ const all=async()=>idb?await tx('reports','readonly',o=>o.getAll()):Object.value
 /* ---------- 圖片 ---------- */
 const pics=new Map();
 const decode=b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)});
-const load=async id=>{if(pics.has(id))return;let b=await get('images',id);if(!b&&cfg)try{const t=await api('getImage',id);if(t){b=unb64(t);await put('images',id,b);await put('meta','i-'+id,1)}}catch(e){}if(b)try{pics.set(id,await decode(b))}catch(e){}};
+const view=async b=>{const i=await decode(b),w=i.naturalWidth,h=i.naturalHeight;if(w*h<=45e5)return i;const s=Math.min(1,Math.max(1290/w,Math.sqrt(45e5/(w*h))*.6)),c=el('canvas',{width:Math.round(w*s),height:Math.round(h*s)}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);const v=await decode(await toBlob(c));c.width=c.height=1;URL.revokeObjectURL(i.src);v.ow=w;return v};
+const load=async id=>{if(pics.has(id))return;let b=await get('images',id);if(!b&&cfg)try{const t=await api('getImage',id);if(t){b=unb64(t);await put('images',id,b);await put('meta','i-'+id,1)}}catch(e){}if(b)try{pics.set(id,await view(b))}catch(e){}};
 const toBlob=(c,t='image/jpeg',q=.9)=>new Promise(r=>c.toBlob(r,t,q));
-const importImg=async f=>{const i=await decode(f);let s=Math.min(1,1290/i.naturalWidth);s=Math.min(s,Math.sqrt(14e6/(i.naturalWidth*i.naturalHeight)),12000/i.naturalHeight);
- const c=el('canvas',{width:Math.round(i.naturalWidth*s),height:Math.round(i.naturalHeight*s)}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
- const b=await toBlob(c),id=uid();await put('images',id,b);await load(id);return{id,cap:'',crop:null,marks:[]}};
+/* 原檔照樣存，不縮小也不重新壓縮；只有別的裝置打不開的格式（如 HEIC）才以原尺寸轉成 JPEG */
+const KEEP=/^image\/(jpeg|png|webp|gif)$/;
+const importImg=async f=>{let b=new Blob([await f.arrayBuffer()],{type:f.type});
+ if(!KEEP.test(f.type)){const i=await decode(f),s=Math.min(1,Math.sqrt(16e6/(i.naturalWidth*i.naturalHeight))),c=el('canvas',{width:Math.round(i.naturalWidth*s),height:Math.round(i.naturalHeight*s)}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);b=await toBlob(c,'image/jpeg',.97)}
+ const v=await view(b),id=uid();await put('images',id,b);pics.set(id,v);return{id,cap:'',crop:null,marks:[]}};
 /* 畫出圖片的一部分，連遮蓋和圈記；座標為原圖比例 */
-const drawImg=(x,im,s,X,Y,W,H)=>{const p=pics.get(im.id);if(!p)return;const w=p.naturalWidth,h=p.naturalHeight;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(p,s.x*w,s.y*h,s.w*w,s.h*h,X,Y,W,H);
+const drawImg=(x,im,s,X,Y,W,H)=>{const p=pics.get(im.id);if(!p)return;const w=p.naturalWidth,h=p.naturalHeight;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.fillStyle='#fff';x.fillRect(X,Y,W,H);x.drawImage(p,s.x*w,s.y*h,s.w*w,s.h*h,X,Y,W,H);
  const k=W/(s.w*w),ref=w*k;
  for(const m of im.marks){const a=X+(m.x-s.x)*w*k,b=Y+(m.y-s.y)*h*k,mw=m.w*w*k,mh=m.h*h*k;
   if(m.t==='hide'){x.fillStyle='#4A4740';x.beginPath();x.moveTo(a-1,b);x.lineTo(a+mw*.5,b-1.5);x.lineTo(a+mw+1,b);x.lineTo(a+mw,b+mh);x.lineTo(a,b+mh);x.fill()}
@@ -209,6 +211,7 @@ const wrap=(t,w,f)=>{mc.font=f;const out=[];for(const p of String(t).replace(/\r
 const tally=r=>{const q=r.sum||{},f=r.secs.filter(s=>(s.head||'').trim()||(s.text||'').trim()||s.imgs.length);return{pic:f.reduce((n,s)=>n+s.imgs.length,0),msg:Number.isFinite(q.n)?q.n:f.length,on:q.on!==false,text:(q.text||'').trim(),any:f.length}};
 const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
+let rawPage=false;
 const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]];let y=0;
  const op=f=>pages[pages.length-1].push(f),np=()=>{pages.push([]);y=M},room=()=>BOT-y;
  const txt=(L,X,Y,f,c,h)=>op(x=>{x.fillStyle=c;x.textBaseline='middle';L.forEach((s,i)=>{const b=s[0]==='\u0001';x.font=b?f.replace(/^400/,'700'):f;x.fillText(b?s.slice(1):s,X,Y+h*(i+.5))})});
@@ -231,7 +234,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
   const hl=hd?wrap(hd,CW-34,FK(28*fs)):[],hh=hl.length*38*fs;
   const bh=body?md(body,CW,F(z)).length*lh:0,keep=!ims.length?Math.min(bh,lh*2)+10:lay==='side'&&ims.length===1?sideNeed():bh>lh*10?lh*4:bh+(port[0]?330:220);if(room()<hh+keep&&y>M)np();
   if(hd){const Y=y;op(x=>{x.fillStyle=T.c;x.beginPath();const q=19*fs;x.moveTo(M+1,Y+hh/hl.length/2-q*.45);x.lineTo(M+q*.6,Y+hh/hl.length/2-q*.6);x.lineTo(M+q*1.15,Y+hh/hl.length/2-q*.2);x.lineTo(M+q,Y+hh/hl.length/2+q*.5);x.lineTo(M+q*.2,Y+hh/hl.length/2+q*.55);x.fill()});txt(hl,M+32,y,FK(28*fs),K,38*fs);y+=hh+8}
-  const pic=(im,b,X,Y,W,H)=>op(x=>{x.save();x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.clip();drawImg(x,im,b,X,Y,W,H);x.restore();x.strokeStyle='#14141333';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.stroke()});
+  const pic=(im,b,X,Y,W,H)=>{const g=pages[pages.length-1];(g.pics=g.pics||[]).push({im,b,X,Y,W,H});op(x=>{if(rawPage)return;x.save();x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.clip();drawImg(x,im,b,X,Y,W,H);x.restore();x.strokeStyle='#14141333';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.stroke()})};
   if(lay==='side'&&ims.length&&!(ims.length===1&&cut(ims[0]).length>1)){
    const one=ims.length===1,iw0=one?370:320,tx=M+iw0+24,tw=CW-iw0-24;
    const bl=body?md(body,tw,F(z)):[];const inSide=one&&bl.length*lh<700;
@@ -350,15 +353,50 @@ $('oS').onclick=()=>navigator.share({files:[OF]}).then(()=>$('dOut').close()).ca
 $('oD').onclick=()=>{const a=el('a',{href:URL.createObjectURL(OF),download:OF.name});document.body.append(a);a.click();a.remove();$('dOut').close()};
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 $('bk').onclick=async()=>{try{const im={};for(const s of R.secs)for(const i of s.imgs)im[i.id]=await b64(await get('images',i.id));await give(fname('json'),new Blob([JSON.stringify({app:'chat-report-book',report:R,images:im})],{type:'application/json'}));toast('備份已準備好')}catch(e){toast('備份沒有下載成功，請再試一次')}};
-$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chat-report-book')throw 0;const map={};for(const id in d.images){const u=d.images[id];if(!/^data:image\/(jpeg|png|webp);base64,/.test(u))throw 0;const bin=atob(u.split(',')[1]),a=Uint8Array.from(bin,c=>c.charCodeAt(0));map[id]=uid();await put('images',map[id],new Blob([a],{type:'image/jpeg'}))}
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chat-report-book')throw 0;const map={};for(const id in d.images){const u=d.images[id];if(!/^data:image\/(jpeg|png|webp|gif);base64,/.test(u))throw 0;const bin=atob(u.split(',')[1]),a=Uint8Array.from(bin,c=>c.charCodeAt(0));map[id]=uid();await put('images',map[id],new Blob([a],{type:/^data:([^;]+)/.exec(u)[1]}))}
  const r=d.report;r.id=uid();delete r.at;await flush();r.secs.forEach(s=>s.imgs=s.imgs.filter(i=>map[i.id]).map(i=>({...i,id:map[i.id]})));$('dList').close();await openR(r);flush();toast('已匯入備份')}catch(x){toast('這個檔案不是聊天報告簿的備份')}};
 
 /* ---------- PDF ---------- */
 let busy=0;
-const pdf=async()=>{if(busy)return;busy=1;qa('[data-pdf]').forEach(b=>b.disabled=true);try{if(!window.jspdf)throw Error('lib');await fonts(R);const P=layout(R),d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true}),c=el('canvas');d.setProperties({title:R.title||'報告',author:R.from||''});
- for(let i=0;i<P.length;i++){toast(`正在製作第 ${i+1} / ${P.length} 頁`,0);await new Promise(r=>setTimeout(r,20));paint(c,P[i],2.2);if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,841.89,'p'+i,'FAST')}
- c.width=c.height=1;await give(fname('pdf'),d.output('blob'));toast('PDF 已準備好')}
- catch(e){toast(e.message==='lib'?'PDF 工具還沒載入，請檢查網絡後再試':e.message==='no-download'?'這裡不能下載，請在瀏覽器打開這一頁再試':'PDF 沒有存下來，請再按一次「匯出 PDF」',6000)}
+/* 沒有編輯過的 JPEG 和 PNG：原檔的影像資料直接放進 PDF，不解碼也不重新壓縮。
+   裁剪、遮住或圈過的：以原尺寸重畫並用無損方式存，底下的內容不會留在檔案裡。 */
+const cat=a=>{const n=new Uint8Array(a.reduce((t,x)=>t+x.length,0));let o=0;for(const x of a){n.set(x,o);o+=x.length}return n};
+const jpegRaw=u=>{if(u[0]!==255||u[1]!==216)return null;let p=2,ori=1,w,h,nc,icc=[],keep=[u.subarray(0,2)];const tx=(o,n)=>String.fromCharCode(...u.subarray(o,o+n));
+ while(p<u.length){if(u[p]!==255)return null;const m=u[p+1];if(m===255){p++;continue}const l=u[p+2]<<8|u[p+3],e=p+2+l;if(l<2||e>u.length)return null;let drop=m===0xE1||m===0xED||m===0xFE;
+  if(m===0xE1&&tx(p+4,4)==='Exif'){const t=p+10,le=u[t]===73,g=(o,n)=>{let v=0;for(let i=0;i<n;i++)v+=u[o+(le?i:n-1-i)]*2**(8*i);return v},d=t+g(t+4,4),k=g(d,2);for(let i=0;i<k;i++){const q=d+2+i*12;if(q+10>e)break;if(g(q,2)===0x112)ori=g(q+8,2)}}
+  if(m===0xE2){if(tx(p+4,11)==='ICC_PROFILE')icc[u[p+16]-1]=u.subarray(p+18,e);else drop=true}
+  if(m>=0xC0&&m<=0xCF&&![0xC4,0xC8,0xCC].includes(m)){if(m>0xC2||u[p+4]!==8)return null;h=u[p+5]<<8|u[p+6];w=u[p+7]<<8|u[p+8];nc=u[p+9]}
+  if(m===0xDA){keep.push(u.subarray(p));break}
+  if(!drop)keep.push(u.subarray(p,e));p=e}
+ if(!w||!h||nc!==1&&nc!==3||![1,3,6,8].includes(ori))return null;
+ return{data:cat(keep),w,h,ori,f:'/DCTDecode',cs:nc===1?'/DeviceGray':'/DeviceRGB',icc:nc===3&&icc.length&&icc.every(Boolean)?{data:cat(icc)}:null}};
+const pngRaw=u=>{if(u[0]!==137||u[1]!==80)return null;const n=o=>u[o]*16777216+(u[o+1]<<16|u[o+2]<<8|u[o+3]);let p=8,w,h,bd,ct,id=[],pal,icc=null;
+ while(p+8<=u.length){const l=n(p),t=String.fromCharCode(...u.subarray(p+4,p+8)),d=u.subarray(p+8,p+8+l);if(t==='IHDR'){w=n(p+8);h=n(p+12);bd=d[8];ct=d[9];if(d[12])return null}else if(t==='PLTE')pal=d;else if(t==='tRNS'||t==='acTL')return null;else if(t==='iCCP')icc={data:d.subarray(d.indexOf(0)+2),z:1};else if(t==='IDAT')id.push(d);else if(t==='IEND')break;p+=12+l}
+ if(![0,2,3].includes(ct)||!id.length||ct===3&&!pal)return null;const c=ct===2?3:1;
+ return{data:cat(id),w,h,ori:1,bd,f:'/FlateDecode',x:`/DecodeParms<</Predictor 15/Colors ${c}/BitsPerComponent ${bd}/Columns ${w}>>`,cs:ct===2?'/DeviceRGB':ct===0?'/DeviceGray':`[/Indexed/DeviceRGB ${pal.length/3-1}<${[...pal].map(v=>v.toString(16).padStart(2,'0')).join('')}>]`,icc:ct===2?icc:null}};
+const lossless=async c=>{const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h*3);for(let i=0,o=0;i<d.length;i+=4){g[o++]=d[i];g[o++]=d[i+1];g[o++]=d[i+2]}
+ if(!window.CompressionStream)return{data:g,w,h,ori:1,cs:'/DeviceRGB'};return{data:new Uint8Array(await new Response(new Blob([g]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()),w,h,ori:1,f:'/FlateDecode',cs:'/DeviceRGB'}};
+const picData=async(q,blob)=>{const{im,b}=q,whole=b.x===0&&b.y===0&&b.w===1&&b.h===1;
+ if(whole&&!im.marks.length){const u=new Uint8Array(await blob.arrayBuffer()),z=jpegRaw(u)||pngRaw(u);if(z)return z}
+ const o=await decode(blob),v=pics.get(im.id),W=o.naturalWidth*b.w,H=o.naturalHeight*b.h,k=Math.min(1,Math.sqrt(16.5e6/(W*H))),c=el('canvas',{width:Math.max(1,Math.round(W*k)),height:Math.max(1,Math.round(H*k))});
+ pics.set(im.id,o);try{drawImg(c.getContext('2d'),im,b,0,0,c.width,c.height)}finally{pics.set(im.id,v);URL.revokeObjectURL(o.src)}const z=await lossless(c);c.width=c.height=1;return z};
+const makePdf=async(P,step)=>{const parts=[],at=[];let pos=0;const te=new TextEncoder(),add=x=>{const u=typeof x==='string'?te.encode(x):x;parts.push(u.size===undefined?new Blob([u]):u);pos+=u.length??u.size};
+ let next=3;const obj=(n,x)=>{at[n]=pos;add(`${n} 0 obj\n`);x();add('\nendobj\n')},stream=(dict,data)=>{const n=next++;obj(n,()=>{add(`<<${dict}/Length ${data.length}>>\nstream\n`);add(data);add('\nendstream')});return n};
+ const image=z=>{let cs=z.cs;if(z.icc)cs=`[/ICCBased ${stream('/N 3/Alternate/DeviceRGB'+(z.icc.z?'/Filter/FlateDecode':''),z.icc.data)} 0 R]`;return stream(`/Type/XObject/Subtype/Image/Width ${z.w}/Height ${z.h}/BitsPerComponent ${z.bd||8}/ColorSpace ${cs}${z.f?'/Filter'+z.f:''}${z.x||''}`,z.data)};
+ const hex=t=>'<FEFF'+[...Array(t.length).keys()].map(i=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('')+'>',Q=595.28/PW,PHt=PH*Q,f=v=>v.toFixed(3),kids=[],c=el('canvas');
+ add('%PDF-1.7\n');add(new Uint8Array([37,226,227,207,211,10]));
+ for(let i=0;i<P.length;i++){await step(i);rawPage=true;try{paint(c,P[i],3)}finally{rawPage=false}
+  const bg=new Uint8Array(await(await toBlob(c,'image/jpeg',.96)).arrayBuffer()),res=[`/B ${image(jpegRaw(bg)||{data:bg,w:c.width,h:c.height,f:'/DCTDecode',cs:'/DeviceRGB'})} 0 R`];let t=`q 595.28 0 0 ${f(PHt)} 0 0 cm /B Do Q\n`,k=0;
+  for(const q of P[i].pics||[]){const blob=await get('images',q.im.id);if(!blob)continue;const z=await picData(q,blob),n=image(z),x=q.X*Q,w=q.W*Q,h=q.H*Q,y=PHt-q.Y*Q-h;
+   const m={1:[w,0,0,h,x,y],3:[-w,0,0,-h,x+w,y+h],6:[0,-h,w,0,x,y+h],8:[0,h,-w,0,x+w,y]}[z.ori];res.push(`/I${k} ${n} 0 R`);t+=`q ${m.map(f).join(' ')} cm /I${k++} Do Q\nq 0.75 w 0.8 G ${[x,y,w,h].map(f).join(' ')} re S Q\n`}
+  const ct=stream('',te.encode(t)),n=next++;obj(n,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 ${f(PHt)}]/Resources<</XObject<<${res.join('')}>>>>/Contents ${ct} 0 R>>`));kids.push(n)}
+ c.width=c.height=1;obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>add(`<</Type/Pages/Count ${kids.length}/Kids[${kids.map(n=>n+' 0 R').join(' ')}]>>`));
+ const inf=next++;obj(inf,()=>add(`<</Title ${hex(R.title||'報告')}/Author ${hex(R.from||'')}>>`));const x0=pos;
+ add(`xref\n0 ${next}\n0000000000 65535 f \n`+Array.from({length:next-1},(_,i)=>String(at[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${next}/Root 1 0 R/Info ${inf} 0 R>>\nstartxref\n${x0}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})};
+const pdf=async()=>{if(busy)return;busy=1;qa('[data-pdf]').forEach(b=>b.disabled=true);try{await fonts(R);const P=layout(R),b=await makePdf(P,async i=>{toast(`正在製作第 ${i+1} / ${P.length} 頁`,0);await new Promise(r=>setTimeout(r,20))});
+ await give(fname('pdf'),b);toast(`PDF 已準備好，${b.size<1e6?Math.ceil(b.size/1e3)+' KB':(b.size/1e6).toFixed(1)+' MB'}`)}
+ catch(e){console.error(e);toast(e.message==='no-download'?'這裡不能下載，請在瀏覽器打開這一頁再試':'PDF 沒有存下來，請再按一次「匯出 PDF」',6000)}
  busy=0;qa('[data-pdf]').forEach(b=>b.disabled=false)};
 qa('[data-pdf]').forEach(b=>b.onclick=pdf);
 
