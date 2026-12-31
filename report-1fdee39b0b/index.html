@@ -216,7 +216,7 @@ const tally=r=>{const q=r.sum||{},f=r.secs.filter(s=>(s.head||'').trim()||(s.tex
 const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
 let rawPage=false;
-const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon);let y=0;BOT=LP.on?PH-96:PH-64;
+const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon);let y=0;BOT=LP.on?PH-112:PH-64;
  const op=f=>pages[pages.length-1].push(f),np=()=>{pages.push([]);y=M},room=()=>BOT-y;
  const txt=(L,X,Y,f,c,h)=>op(x=>{x.fillStyle=c;x.textBaseline='middle';L.forEach((s,i)=>{const b=s[0]==='\u0001';x.font=b?f.replace(/^400/,'700'):f;x.fillText(b?s.slice(1):s,X,Y+h*(i+.5))})});
  /* 貼上的文字常帶 ** 和 #：整行的變成粗體小標題，其餘去掉符號 */
@@ -268,21 +268,23 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
    for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  /* 謝謝師父 */
- if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),h=room()>=176?150:room()>=122?108:(np(),150),k=h/150;y+=room()-h>=16?16:0;const Y=y;
-  op(x=>{x.save();x.translate(PW-M,Y);x.scale(k,k);const fw=face?150*face.naturalWidth/face.naturalHeight:0;x.font=FK(38);const tw=x.measureText(t).width,w=tw+92,X=-fw-w-(face?30:4);
-   x.fillStyle=T.p;x.fill(new Path2D(`M${X+4} 30L${X+w*.45} 24L${X+w-3} 29L${X+w} 62${face?`L${X+w+26} 84L${X+w-2} 88`:''}L${X+w-5} 114L${X+w*.5} 119L${X+2} 113Z`));
-   x.fillStyle=K;x.textBaseline='middle';x.fillText(t,X+26,72);
-   const hx=X+26+tw+24,hy=70;x.fillStyle='#E2706A';x.fill(new Path2D(`M${hx} ${hy+13}C${hx-20} ${hy-1} ${hx-13} ${hy-17} ${hx-1} ${hy-7}C${hx+9} ${hy-19} ${hx+21} ${hy-3} ${hx} ${hy+13}Z`));
-   x.fill(new Path2D(ink([[X+26,98],[X+26+tw*.4,102],[X+26+tw,97]],[2,5,2])));
-   if(face)x.drawImage(face,-fw,0,fw,150);x.restore()});y+=h}
+ if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),h=room()>=184?156:room()>=128?112:(np(),156),k=h/156;if(room()-h>=20)y+=20;const Y=y;
+  op(x=>{x.save();x.translate(PW-M,Y);x.scale(k,k);const fw=face?148*face.naturalWidth/face.naturalHeight:0;if(face)x.drawImage(face,-fw,1,fw,148);
+   x.font=FK(38);const tw=x.measureText(t).width,X=-fw-tw-56;x.fillStyle=K;x.textBaseline='middle';x.fillText(t,X,110);
+   const hx=X+tw+20,hy=108;x.fillStyle='#D9695F';x.fill(new Path2D(`M${hx} ${hy+12}C${hx-18} ${hy-1} ${hx-12} ${hy-15} ${hx-1} ${hy-6}C${hx+8} ${hy-17} ${hx+19} ${hy-3} ${hx} ${hy+12}Z`));
+   x.fillStyle=T.c;x.fill(new Path2D(ink([[X-14,149],[X+tw*.5,152],[-fw,148],[-fw*.45,151],[3,148]],[2,4.4,3,4.4,2])));x.restore()});y+=h}
  const n=pages.length;
- if(LP.on)pages.forEach((p,i)=>p.unshift(x=>{x.fillStyle='#FFFCF4';x.fillRect(0,0,PW,PH);x.fillStyle=T.c;const a=18,b=PW-18,c=PH-18,L=(...q)=>x.fill(new Path2D(ink(...q)));
-  L([[a,i?a+6:150],[a-2,PH*.3],[a+2,PH*.62],[a,c-6]],[1.5,3,2,3]);L([[b,i?a+6:150],[b+2,PH*.35],[b-2,PH*.7],[b,c-6]],[3,1.8,3,1.5]);L([[a+6,c],[PW*.3,c+2],[PW*.66,c-2],[b-6,c]],[2,3,1.6,3]);if(i)L([[a+6,a],[PW*.36,a-2],[PW*.7,a+2],[b-6,a]],[3,1.6,3,2])}));
- pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告'),ti=a.length>30?a.slice(0,30)+'…':a;
-  if(!LP.on){x.fillText(ti,M,PH-34);const s=`${i+1} / ${n}`;x.fillText(s,PW-M-x.measureText(s).width,PH-34);return}
-  x.fillText(ti,M,PH-43);const s=`${i+1} / ${n}`,fh=58,fw=face?fh*face.naturalWidth/face.naturalHeight:0;x.font=F(17,1);const w=x.measureText(s).width,X=PW-M-fw-w-(face?34:22),Y=PH-60;
-  x.fillStyle=T.p;x.fill(new Path2D(`M${X} ${Y+2}L${X+w*.6} ${Y}L${X+w+22} ${Y+2}L${X+w+22} ${Y+12}${face?`L${X+w+31} ${Y+19}L${X+w+21} ${Y+22}`:''}L${X+w+20} ${Y+32}L${X+w*.5} ${Y+34}L${X+2} ${Y+32}Z`));x.fillStyle=K;x.fillText(s,X+11,Y+17.5);
-  if(face)x.drawImage(face,PW-M-fw,PH-22-fh,fw,fh)}));
+ if(LP.on)pages.forEach((p,i)=>p.unshift(x=>{x.fillStyle='#FFFCF4';x.fillRect(0,0,PW,PH);if(i){x.fillStyle=T.c;x.fill(new Path2D(`M0 0H${PW}V13L${PW*.7} 17L${PW*.38} 12L0 16Z`))}}));
+ pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告'),ti=a.length>30?a.slice(0,30)+'…':a,s=`${i+1} / ${n}`;
+  if(!LP.on){x.fillText(ti,M,PH-34);x.fillText(s,PW-M-x.measureText(s).width,PH-34);return}
+  /* 一條線從左邊走到頁碼紙，她托著臉靠在紙上 */
+  x.fillText(ti,M,PH-58);x.font=F(16,1);const tw=x.measureText(s).width,w=Math.max(78,tw+26),R=PW-M,Lx=R-w,ty=PH-46,by=PH-19,q=PH-33;
+  const I=(P,W,c=K)=>{x.fillStyle=c;x.fill(new Path2D(ink(P,W)))};
+  I([[M,q],[M+110,q-5],[M+240,q+3],[M+350,q],[M+404,q-9],[M+420,q-26],[M+403,q-37],[M+385,q-26],[M+399,q-7],[M+455,q+2],[M+540,q-4],[Lx,q]],[1.4,3.2,1.8,3,2.2,3.2,2,3,2,3.2,1.8,2.2]);
+  if(face){const fw=70,fh=fw*face.naturalHeight/face.naturalWidth;x.drawImage(face,R-w/2-fw/2,ty+5-fh,fw,fh)}
+  x.fillStyle='#fff';x.fill(new Path2D(`M${Lx} ${ty+1}L${Lx+w*.5} ${ty}L${R} ${ty+2}L${R-1} ${by}L${Lx+w*.5} ${by+1}L${Lx+1} ${by-1}Z`));
+  I([[Lx,ty+1],[Lx+w*.5,ty],[R,ty+2]],[1.4,2.2,1.4]);I([[R,ty+2],[R-1,by]],[1.4,2]);I([[R-1,by],[Lx+w*.5,by+1],[Lx+1,by-1]],[2,1.5,2]);I([[Lx+1,by-1],[Lx,ty+1]],[2,1.4]);
+  x.fillStyle=K;x.fillText(s,Lx+(w-tw)/2,(ty+by)/2+1)}));
  return pages};
 const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
 const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張圖片個消息圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
