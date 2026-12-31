@@ -257,12 +257,12 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
   }
   y+=22});
  /* 總結 */
- const g=tally(r);if(g.on&&g.any){const L=g.text?md(g.text,CW-44,F(z)):[],bz=50*Math.min(fs,1.15),top=38*fs+bz*1.25+26,fit=top+L.length*lh+16,inBox=fit<BOT-M,h=inBox?fit:top+4;if(h>room())np();const Y=y;
+ const g=tally(r);if(g.on&&g.any){const sz=17*fs,sl=sz*1.55,L=g.text?md(g.text,CW-44,F(sz)):[],bz=25*fs,top=30*fs+bz*1.3+20,fit=top+L.length*sl+16,inBox=fit<BOT-M,h=inBox?fit:top+4;if(h>room())np();const Y=y;
   op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+3);x.lineTo(M+CW*.6,Y);x.lineTo(M+CW,Y+4);x.lineTo(M+CW-2,Y+h-2);x.lineTo(M+CW*.35,Y+h);x.lineTo(M+3,Y+h-3);x.fill();
-   x.fillStyle=K;x.textBaseline='middle';x.font=FK(26*fs);x.fillText('總結',M+22,Y+14+19*fs);
-   let X=M+22;const by=Y+14+38*fs+bz*.62;x.font=F(z);x.fillText('合共',X,by+bz*.12);X+=x.measureText('合共').width+12;
-   for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+8;x.font=F(z);x.fillStyle=K;x.fillText(u,X,by+bz*.12);X+=x.measureText(u).width+34}});
-  if(inBox){txt(L,M+22,Y+top,F(z),K,lh);y+=h}else{y+=h+14;flow(md(g.text,CW,F(z)),M,F(z),K,lh)}}
+   x.fillStyle=K;x.textBaseline='middle';x.font=FK(22*fs);x.fillText('總結',M+22,Y+12+15*fs);
+   let X=M+22;const by=Y+12+30*fs+bz*.62;x.font=F(sz);x.fillText('合共',X,by+1);X+=x.measureText('合共').width+8;
+   for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
+  if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告');x.fillText(a.length>30?a.slice(0,30)+'…':a,M,PH-34);const s=`${i+1} / ${pages.length}`;x.fillText(s,PW-M-x.measureText(s).width,PH-34)}));
  return pages};
 const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
