@@ -1,5 +1,5 @@
 // 聊天報告簿 PWA：外殼先用網絡，離線時用快取；後台資料不經快取
-const CACHE = 'crb-v12', FONT = 'crb-font';
+const CACHE = 'crb-v13', FONT = 'crb-font';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
