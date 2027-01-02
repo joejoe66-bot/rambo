@@ -105,10 +105,10 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <label class="w">想請示的事（可以留空，會用色框放在最前面）<textarea id="ask" rows="2"></textarea></label>
 </div></details>
 <div id="secs"></div>
-<button id="more">加一段</button>
+<div class="act"><button id="more">加一段</button><button id="para" style="width:100%;margin:-6px 0 16px">自動分段</button></div>
 <div class="sec" id="end"><h2 id="sumH" style="font-size:22px">總結</h2><p id="sumL" style="margin:6px 0 10px"></p>
 <textarea id="sumT" rows="3" aria-label="總結文字" placeholder="最後想補充的話（可以留空）"></textarea>
-<div class="act"><label style="display:flex;align-items:center;gap:8px">消息數目<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
+<div class="act"><label style="display:flex;align-items:center;gap:8px">微信數目<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
 </section>
 <section id="pv" aria-label="報告預覽"><div class="ph"><h2 id="cnt">預覽</h2><button class="go" data-pdf>匯出 PDF</button></div><div class="sty"><div class="sw" id="sw" role="group" aria-label="報告顏色"></div>
 <div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.2">大字</button></div><div class="stp" role="group" aria-label="微調字體大小"><button id="fzD" aria-label="字體縮小">－</button><output id="fzV" aria-live="polite">100%</output><button id="fzU" aria-label="字體放大">＋</button></div></div><div class="frs"><span>圖片框</span><div class="seg" id="frs" role="group" aria-label="圖片框"></div></div><div class="lp"><button id="lpOn" aria-pressed="false">專屬信紙</button><label class="add" id="lpL"><canvas id="lpC" width="72" height="72" hidden></canvas><span id="lpT">選頭像</span><input type="file" id="lpI" accept="image/*"></label></div><div id="pages"></div></section>
@@ -247,6 +247,8 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
  op(x=>{x.fillStyle=T.c;x.fillRect(0,0,PW,hh);x.save();const k=.37;x.translate(PW-M-600*k+16,hh/2-120*k);x.scale(k,k);for(const[f,d]of art(r.th||0)){x.fillStyle=f;x.fill(new Path2D(d))}x.restore()});
  txt(tl,M,34,FK(40*tfs),K,th);txt(ml,M,34+tl.length*th+10,F(18*fs),K,29*fs);y=hh+30;
  if((r.ask||'').trim()){const L=md(r.ask.trim(),CW-44,F(z,1)),h=L.length*lh+cl+34;if(h<BOT-M){if(h>room())np();const Y=y;op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+4);x.lineTo(M+CW*.4,Y);x.lineTo(M+CW,Y+3);x.lineTo(M+CW-3,Y+h);x.lineTo(M+CW*.55,Y+h-3);x.lineTo(M+2,Y+h);x.fill()});txt(['想請示'],M+22,Y+12,F(cz,1),T.t,cl);txt(L,M+22,Y+16+cl,F(z,1),K,lh);y+=h+28}else{flow(md(r.ask.trim(),CW,F(z,1)),M,F(z,1),K,lh);y+=24}}
+ /* 圖號做成色底標籤 */
+ const capT=(L,X,Y,f,c,h)=>{op(x=>{const m=/^圖\d+/.exec(L[0]||'');if(!m)return;x.font=f;const w=x.measureText(m[0]).width,z=h/1.5;x.fillStyle=T.c;x.beginPath();x.moveTo(X-7,Y+h/2-z*.68);x.lineTo(X+w+8,Y+h/2-z*.74);x.lineTo(X+w+7,Y+h/2+z*.7);x.lineTo(X-6,Y+h/2+z*.66);x.fill()});op(x=>{x.textBaseline='middle';x.fillStyle=c;x.font=f;L.forEach((s,i)=>{const m=!i&&/^圖\d+/.exec(s);if(!m)return x.fillText(s,X,Y+h*(i+.5));const w=x.measureText(m[0]).width;x.fillText(s.slice(m[0].length),X+w,Y+h*.5);x.fillStyle=K;x.font=f.replace(/^400/,'700');x.fillText(m[0],X,Y+h*.5);x.fillStyle=c;x.font=f})})};
  let no=0;const fresh=pages.length===1?hh+30:-1;
  r.secs.forEach((s,si)=>{const ims=s.imgs.filter(i=>pics.has(i.id)),body=(s.text||'').trim(),hd=(s.head||'').trim();if(!ims.length&&!body&&!hd)return;
   const nums=ims.map(()=>++no),caps=ims.map((im,i)=>`圖${nums[i]}${im.cap.trim()?'　'+im.cap.trim():''}`);
@@ -266,18 +268,18 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
    ims.forEach((im,i)=>{cut(im).forEach((b,bi)=>{const a=ratio(im,b),mx=one?780:680;let h=Math.min(iw0*a,mx),w=h/a;const cL=bi?[`圖${nums[i]}（續）`]:wrap(caps[i],tw,F(z));let tH=(inSide?bl.length*lh+12:0)+cL.length*lh,need=Math.max(h,Math.min(tH,BOT-M));
      if(need>room()){if(room()>h*.72&&room()>tH&&room()>300){h=room();w=h/a}else np()}
      pic(im,b,M+(iw0-w)/2,y,w,h);let ty=y;if(inSide){txt(bl,tx,ty,F(z),K,lh);ty+=bl.length*lh+12}
-     const fit=Math.max(1,Math.floor((BOT-ty)/lh));txt(cL.slice(0,fit),tx,ty,F(z),inSide?'#5F5C52':K,lh);y+=Math.max(h,ty-y+Math.min(fit,cL.length)*lh);const rest=cL.slice(fit).join('');if(rest){np();flow(wrap(rest,CW,F(z)),M,F(z),K,lh)}y+=20})})
+     const fit=Math.max(1,Math.floor((BOT-ty)/lh));capT(cL.slice(0,fit),tx,ty,F(z),inSide?'#5F5C52':K,lh);y+=Math.max(h,ty-y+Math.min(fit,cL.length)*lh);const rest=cL.slice(fit).join('');if(rest){np();flow(wrap(rest,CW,F(z)),M,F(z),K,lh)}y+=20})})
   }else{
    if(body){flow(md(body,CW,F(z)),M,F(z),K,lh);y+=14}
    const U=ims.flatMap((im,i)=>{const c=cut(im);return c.map((b,bi)=>({im,b,cap:caps[i]+(c.length>1?`（${bi+1}/${c.length}）`:'')}))});
    const n=lay==='side'?3:Math.max(1,+lay,U.length>1&&+lay===1&&U.length>ims.length?3:1);
    for(let i=0;i<U.length;i+=n){const row=U.slice(i,i+n),g=18,cw=(CW-g*(n-1))/n,mW=n===1?CW:cw;
-    const cL=row.map(u=>wrap(u.cap,n===1?CW:cw,F(cz))),cH=Math.max(...cL.map(l=>l.length))*cl+8,full=BOT-M-cH;
+    const cL=row.map(u=>wrap(u.cap,n===1?CW:cw,F(cz))),cH=Math.max(...cL.map(l=>l.length))*cl+12,full=BOT-M-cH;
     const mxH=Math.min(full,n===1?760:n===2?740:(BOT-M)/2-cH-18);let H=Math.max(...row.map(u=>Math.min(mxH,Math.min(cw,mW)*ratio(u.im,u.b))));
     if(H+cH>room()){if(room()-cH>H*.72&&room()-cH>200)H=room()-cH;else np()}
     const used=row.length*cw+(row.length-1)*g,x0=M+(CW-used)/2;
-    row.forEach((u,j)=>{const a=ratio(u.im,u.b),h=Math.min(H,Math.min(cw,mW)*a),w=h/a,X=x0+j*(cw+g);pic(u.im,u.b,X+(cw-w)/2,y,w,h);const L=cL[j];const Y=y+H+8;op(x=>{x.font=F(cz);x.fillStyle='#4A4740';x.textBaseline='middle';const lw=Math.max(...L.map(s=>x.measureText(s).width)),lx=X+Math.max(0,(cw-lw)/2);L.forEach((s,k)=>x.fillText(s,lx,Y+cl*(k+.5)))})});
-    y+=H+cH+18}
+    let rH=0;row.forEach((u,j)=>{const a=ratio(u.im,u.b),h=Math.min(H,Math.min(cw,mW)*a),w=h/a,X=x0+j*(cw+g);pic(u.im,u.b,X+(cw-w)/2,y,w,h);const L=cL[j];mc.font=F(cz);const lw=Math.max(...L.map(s=>mc.measureText(s).width));capT(L,X+Math.max(7,(cw-lw)/2),y+h+12,F(cz),'#4A4740',cl);rH=Math.max(rH,h+12+L.length*cl)});
+    y+=rH+20}
   }
   y+=22});
  /* 總結 */
@@ -285,7 +287,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+3);x.lineTo(M+CW*.6,Y);x.lineTo(M+CW,Y+4);x.lineTo(M+CW-2,Y+h-2);x.lineTo(M+CW*.35,Y+h);x.lineTo(M+3,Y+h-3);x.fill();
    x.fillStyle=K;x.textBaseline='middle';x.font=FK(22*fs);x.fillText('總結',M+22,Y+12+15*fs);
    let X=M+22;const by=Y+12+30*fs+bz*.62;x.font=F(sz);x.fillText('合共',X,by+1);X+=x.measureText('合共').width+8;
-   for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
+   for(const[n,u]of[[g.pic,'張截圖'],[g.msg,'個微信']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  /* 謝謝師父 */
  if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),B=two?126:156,h=thx?B*.8:room()>=B+28?B:room()>=(two?100:128)?(two?96:112):(np(),B),k=h/B;if(!thx&&room()-h>=20)y+=20;const Y=thx?thx-h-2:y,ix=thx?14:0;
@@ -311,7 +313,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   x.fillStyle=K;x.fillText(s,Lx+(w-tw)/2,(ty+by)/2+1)}));
  return pages};
 const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
-const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張圖片個消息圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
+const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張截圖片個微信圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
 
 /* ---------- 狀態 ---------- */
 let R=null,hist=[],pT,sT,pvN=0;
@@ -338,7 +340,12 @@ const setFz=v=>{v=Math.round(Math.min(1.8,Math.max(.8,v))*10)/10;if(v===fsOf(R))
 FR.forEach((n,i)=>$('frs').append(el('button',{textContent:n,onclick(){if(i===frOf(R))return;snap();R.fr=FK0=i;try{localStorage.setItem('crb-fr',i)}catch(e){}head();changed()}})));
 $('fzD').onclick=()=>setFz(fsOf(R)-.1);$('fzU').onclick=()=>setFz(fsOf(R)+.1);
 const sumT=()=>$('sum').textContent=[R.to&&'呈 '+R.to,R.from,fmtDate(R.date).replace(/^\d+年/,'').replace(/（.*/,''),R.ask?.trim()?'有請示':'加請示'].filter(Boolean).join('，');$('info').open=innerWidth>860;
-const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張圖片，${g.msg} 個消息`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').disabled=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
+/* 只加空行，一個字都不改：行與行之間隔開；太長而沒有換行的，在句號後分段 */
+const isLi=s=>/^\s*(・|[-*•]\s|\d+[.、)]|[一二三四五六七八九十]+[、.])|　｜　/.test(s);
+const paraT=t=>{const L=String(t).replace(/\r/g,'').split('\n').flatMap(p=>{if(p.length<=150||isLi(p))return[p];const o=[];let c='';for(const q of p.match(/[^。！？!?]*[。！？!?]+[」』”）)]*|[^。！？!?]+$/g)||[p]){if(c&&c.length+q.length>110){o.push(c);c=''}c+=q}if(c){if(o.length&&c.trim().length<20)o[o.length-1]+=c;else o.push(c)}return o});
+ let s='';L.forEach((l,i)=>{const p=L[i-1];s+=(!i?'':!p.trim()||!l.trim()||isLi(l)&&isLi(p)?'\n':'\n\n')+l});return s};
+$('para').onclick=()=>{let n=0;const S=R.secs.map(s=>{const t=paraT(s.text||'');if(t!==(s.text||''))n++;return t});if(!n)return toast('文字已經分好段了');snap();R.secs.forEach((s,i)=>s.text=S[i]);render();changed();toast('已分段。不合適的話，按上面的「復原」',6000)};
+const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張截圖，${g.msg} 個微信`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').disabled=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
 const sumS=o=>{R.sum={...R.sum,...o};changed()};
 for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
@@ -434,7 +441,7 @@ const readDocx=async buf=>{const z=await unzip(buf),X=async n=>new DOMParser().p
   walk(p,false);if(t.trim())out.push({t});
   const np=kid(pr,'numPr'),id=np&&kid(np,'numId')?at(kid(np,'numId'),'val'):SN[at(kid(pr,'pStyle'),'val')],lv=at(kid(np,'ilvl'),'val')||'0',h=/^(heading|標題|标题)\s*([1-6])/.exec(sn),align=at(kid(pr,'jc'),'val');
   for(const o of out)if(o.t){let s=o.t.replace(/[ \u00a0]+$/gm,'').replace(/^\n+|\n+$/g,'').trim();
-    o.title=/^(title|標題|标题)$/.test(sn);o.h=h?+h[2]:/^(subtitle|副標題|副标题)$/.test(sn)?9:0;o.b=len>0&&bold/len>.9;o.mid=align==='center';
+    o.title=/^(title|標題|标题)$/.test(sn);o.h=h?+h[2]:/^(subtitle|副標題|副标题)$/.test(sn)?9:0;o.b=len>0&&bold/len>.9;o.mid=align==='center';{const q=kid(pr,'spacing');if(+at(q,'before')>=100)o.sp=1;if(+at(q,'after')>=100)o.sa=1}
     if(id&&id!=='0'&&!o.h&&!o.title){const f=NF[id]?.[lv];if(f&&f!=='bullet'&&f!=='none'){const c=cnt[id]=cnt[id]||{};c[lv]=(c[lv]||0)+1;for(const q in c)if(+q>+lv)c[q]=0;s=c[lv]+'. '+s}else s='・'+s;o.li=1}
     o.t=s}
   if(!out.length)flow.push({gap:1});else flow.push(...out.map(o=>row?{...o,row}:o))};
@@ -442,7 +449,9 @@ const readDocx=async buf=>{const z=await unzip(buf),X=async n=>new DOMParser().p
  block(L(doc,'body')[0]);return{z,flow,lost}};
 const CAPR=/^\s*[（(]?\s*(圖片?|图片?|照片|相片|截圖|截图|figure|fig\.?|photo|▲|△|↑)\s*[\d一二三四五六七八九十]*/i;
 /* 由上到下分段：標題開新段；圖片後面又有文字，就再開一段，保持原來的先後次序 */
-const sortDoc=(flow,name)=>{const F=flow.filter(o=>!o.gap);let title='',rest=F;const ti=F.findIndex(o=>o.title);
+/* 保留原文的段落：原文有空行、有段距，或者是長段，就隔一行；清單和短句照原樣一行接一行 */
+const joinP=a=>a.reduce((s,o,i)=>{const p=a[i-1];return s+(!i?'':(o.li&&p.li)||!(o.sp||p.sa||!o.li&&!p.li&&(o.b||p.t.length>24||o.t.length>24))?'\n':'\n\n')+(o.b&&!o.t.includes('\n')?`**${o.t}**`:o.t)},'');
+const sortDoc=(flow,name)=>{flow.forEach((o,i)=>{if(o.t&&flow[i-1]?.gap)o.sp=1});const F=flow.filter(o=>!o.gap);let title='',rest=F;const ti=F.findIndex(o=>o.title);
  if(ti>=0&&ti<4){title=F[ti].t;rest=F.filter((_,i)=>i!==ti)}else if(F[0]?.t&&!F[0].li&&F[0].t.length<=40&&!F[0].t.includes('\n')&&(F[0].h===1&&F.filter(o=>o.h===1).length===1||!F[0].h&&(F[0].mid||F[0].b)&&F.length>1)){title=F[0].t;rest=F.slice(1)}
  const isH=o=>o.t&&!o.li&&!o.t.includes('\n')&&(o.h>0&&o.h<9&&o.t.length<=60||o.b&&o.t.length<=30&&!CAPR.test(o.t)&&!/[。，；]$/.test(o.t)||!o.h&&o.t.length<=24&&/^[一二三四五六七八九十]+[、.．]/.test(o.t));
  const S=[];let g=null;for(const o of rest){if(isH(o)){g={head:o.t.replace(/[:：]$/,''),it:[]};S.push(g)}else{if(!g){g={head:'',it:[]};S.push(g)}g.it.push(o)}}
@@ -452,10 +461,10 @@ const sortDoc=(flow,name)=>{const F=flow.filter(o=>!o.gap);let title='',rest=F;c
    if(o.row&&pv?.row===o.row&&c.imgs.length){const q=c.imgs[c.imgs.length-1];q.cap+=(q.cap?'\n':'')+o.t;return}
    if(pv?.img&&c.imgs.length&&o.t.length<=80&&!o.li&&(CAPR.test(o.t)||o.mid)){c.imgs[c.imgs.length-1].cap=o.t.replace(/^\s*[（(]?\s*(圖片?|图片?|照片|相片|截圖|截图|figure|fig\.?|photo|▲|△|↑)\s*[\d一二三四五六七八九十]*\s*[）)]?\s*[:：.、\-–—]?\s*/i,'');return}
    if(c.imgs.length&&!im1){c={head:'',text:[],imgs:[]};out.push(c)}
-   c.text.push(o.b&&!o.t.includes('\n')?`**${o.t}**`:o.t)})}
+   c.text.push(o)})}
  return{title:title||name||'',secs:out.filter(s=>s.head||s.text.length||s.imgs.length)}};
 const importDoc=async(buf,name)=>{const{z,flow,lost}=await readDocx(buf),d=sortDoc(flow,name),me=R,total=flow.filter(o=>o.img).length;if(!d.secs.length)throw Error('empty');let n=0,bad=lost;const secsN=[];
- for(const s of d.secs){const k={...newSec(),head:s.head,text:s.text.join('\n')};for(const q of s.imgs){say(`正在讀取第 ${++n} / ${total} 張圖片…`);try{const ty=IMGT[q.f.split('.').pop().toLowerCase()];if(!ty)throw 0;const im=await importImg(new File([await z.bytes(q.f)],q.f.split('/').pop(),{type:ty}));im.cap=q.cap;im.crop=q.crop;k.imgs.push(im)}catch(e){if(e&&e.name==='QuotaExceededError')throw e;bad++}}secsN.push(k)}
+ for(const s of d.secs){const k={...newSec(),head:s.head,text:joinP(s.text)};for(const q of s.imgs){say(`正在讀取第 ${++n} / ${total} 張圖片…`);try{const ty=IMGT[q.f.split('.').pop().toLowerCase()];if(!ty)throw 0;const im=await importImg(new File([await z.bytes(q.f)],q.f.split('/').pop(),{type:ty}));im.cap=q.cap;im.crop=q.crop;k.imgs.push(im)}catch(e){if(e&&e.name==='QuotaExceededError')throw e;bad++}}secsN.push(k)}
  const r={...blank(),title:d.title.slice(0,120),secs:secsN};await flush();await openR(r);changed();await flush();setV('e');scrollTo(0,0);return{n:n-(bad-lost),s:secsN.length,bad}};
 const say=t=>$('gMsg').textContent=t;
 const runImport=async f=>{const b=[$('gGo'),$('gF')];b.forEach(e=>e.disabled=true);try{const[buf,name]=await f();say('正在認出段落和圖片…');const r=await importDoc(buf,name);$('dDoc').close();$('gU').value='';say('');toast(`已匯入：${r.s} 段、${r.n} 張圖片${r.bad?`，另有 ${r.bad} 張圖讀不到，請自己補上`:''}。請看一次排版`,8000)}
