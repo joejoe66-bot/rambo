@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>聊天報告簿</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#D97757"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="聊天報告簿">
+<meta name="theme-color" content="#A7C4D9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="聊天報告簿">
 <script>/* iPhone 的主畫面 app 不共用 Safari 的資料：用秘密連結打開時不載入 manifest，圖示就會帶著連結 */
 {const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;if(!(ios&&location.hash.startsWith('#s=')))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">')}</script><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 剪紙色塊 + 變寬墨線：陶土橙主色、暖白紙、墨黑線 */
-:root{color-scheme:light dark;--bg:light-dark(#F5F4ED,#1A1918);--card:light-dark(#FFFEFA,#262523);--ink:light-dark(#141413,#FAF9F5);--soft:light-dark(#5F5C52,#BDB9AC);--line:light-dark(#D9D5C6,#45423C);--clay:#D97757;--paper:#FAF9F5;--k:#141413;--desk:light-dark(#DEDCD1,#100F0F);--hot:light-dark(#A8482A,#EE9A7E)}
+:root{color-scheme:light dark;--bg:light-dark(#F5F4ED,#1A1918);--card:light-dark(#FFFEFA,#262523);--ink:light-dark(#141413,#FAF9F5);--soft:light-dark(#5F5C52,#BDB9AC);--line:light-dark(#D9D5C6,#45423C);--clay:#A7C4D9;--paper:#FAF9F5;--k:#141413;--desk:light-dark(#DEDCD1,#100F0F);--hot:light-dark(#A8482A,#EE9A7E)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif;overflow-x:clip}
@@ -54,7 +54,7 @@ main{max-width:1400px;margin:auto;padding:20px 20px 60px;display:grid;grid-templ
 #title{font:700 24px/1.3 "LXGW WenKai TC",serif}
 #info{margin-bottom:16px}#info summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;color:var(--soft)}#info summary::before{content:'';flex:none;width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);margin:0 4px}#info[open] summary::before{transform:rotate(45deg)}#info .meta{margin:0}
 .sty{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 14px}
-.sw{display:flex;gap:6px}.sw button{width:36px;min-height:36px;padding:0;border:3px solid transparent;color:#141413}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:36px;min-height:36px;padding:0;border:3px solid transparent;color:#141413}
 .sw [aria-pressed=true]{border-color:var(--ink)}
 #pv .seg button:not([aria-pressed=true]){background:var(--card)}.sw button:not([aria-pressed=true]){border-color:var(--soft);border-width:1.5px}.frs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.frs>span{font-weight:700}
 .stp{display:flex;align-items:center;background:var(--card);border-radius:12px 10px 13px 9px}.stp button{background:none;width:48px;padding:0;font-size:22px;font-weight:700}.stp output{min-width:52px;text-align:center;font-weight:700}
@@ -108,7 +108,7 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <div class="act"><button id="more">加一段</button><button id="para" style="width:100%;margin:-6px 0 16px">自動分段</button></div>
 <div class="sec" id="end"><h2 id="sumH" style="font-size:22px">總結</h2><p id="sumL" style="margin:6px 0 10px"></p>
 <textarea id="sumT" rows="3" aria-label="總結文字" placeholder="最後想補充的話（可以留空）"></textarea>
-<div class="act"><label style="display:flex;align-items:center;gap:8px">微信數目<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
+<div class="act"><label style="display:flex;align-items:center;gap:8px">信息數目（可以改）<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">重新自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
 </section>
 <section id="pv" aria-label="報告預覽"><div class="ph"><h2 id="cnt">預覽</h2><button class="go" data-pdf>匯出 PDF</button></div><div class="sty"><div class="sw" id="sw" role="group" aria-label="報告顏色"></div>
 <div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.2">大字</button></div><div class="stp" role="group" aria-label="微調字體大小"><button id="fzD" aria-label="字體縮小">－</button><output id="fzV" aria-live="polite">100%</output><button id="fzU" aria-label="字體放大">＋</button></div></div><div class="frs"><span>圖片框</span><div class="seg" id="frs" role="group" aria-label="圖片框"></div></div><div class="lp"><button id="lpOn" aria-pressed="false">專屬信紙</button><label class="add" id="lpL"><canvas id="lpC" width="72" height="72" hidden></canvas><span id="lpT">選頭像</span><input type="file" id="lpI" accept="image/*"></label></div><div id="pages"></div></section>
@@ -126,7 +126,7 @@ dialog::backdrop{background:#141413b0}
 .rep>button:first-child{flex:1;text-align:start;background:none;padding-inline:4px}.rep small{color:var(--soft);display:block;font-size:14px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px 11px 15px 10px;z-index:9;max-width:calc(100vw - 32px)}
 </style>
-<dialog id="dImg" aria-label="編輯截圖"><div class="dh"><h2>編輯截圖</h2><button id="iOk" class="go">完成</button></div>
+<dialog id="dImg" aria-label="編輯照片"><div class="dh"><h2>編輯照片</h2><button id="iOk" class="go">完成</button></div>
 <div class="seg" role="group" aria-label="工具"><button data-t="hide">遮住</button><button data-t="mark">圈重點</button><button data-t="crop">裁剪</button></div>
 <p id="tt" style="margin:8px 0"></p><div id="stage"><canvas id="cv"></canvas></div>
 <div class="row"><button id="iBack">取消上一筆</button><button id="iRaw">還原原圖</button><label class="row" style="margin:0" id="mvL">移到 <select id="iMove" style="width:auto;min-height:44px"></select></label></div></dialog>
@@ -164,7 +164,7 @@ const ink=(P,W)=>{const S=[],n=P.length-1,g=i=>P[Math.max(0,Math.min(n,i))];
  const q=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L'),r=w=>(w/2).toFixed(1);
  return`M${q(L)}A${r(W[n])} ${r(W[n])} 0 0 0 ${R[0].map(v=>v.toFixed(1)).join(' ')}L${q(R)}A${r(W[0])} ${r(W[0])} 0 0 0 ${L[0].map(v=>v.toFixed(1)).join(' ')}Z`};
 const K='#141413',PA='#FAF9F5';
-const TH=[{n:'陶土',c:'#D97757',b:'#BCD1CA',t:'#A8482A',p:'#F8E9E1'},{n:'灰綠',c:'#BCD1CA',b:'#D97757',t:'#2F6656',p:'#E9F1EE'},{n:'淡紫',c:'#CBCADB',b:'#EBC9B7',t:'#544E92',p:'#EFEEF5'},{n:'砂色',c:'#DEDCD1',b:'#D97757',t:'#6A5B3C',p:'#F3F1E8'}];
+const TH=[{n:'霧藍',c:'#A7C4D9',b:'#EBC9B7',t:'#2F5D7C',p:'#E8F0F5'},{n:'灰綠',c:'#BCD1CA',b:'#EBC9B7',t:'#2F6656',p:'#E9F1EE'},{n:'淡紫',c:'#CBCADB',b:'#EBC9B7',t:'#544E92',p:'#EFEEF5'},{n:'砂色',c:'#DEDCD1',b:'#A7C4D9',t:'#6A5B3C',p:'#F3F1E8'},{n:'松綠',c:'#9FBA9B',b:'#F0E2C4',t:'#3F6137',p:'#EBF1E9'},{n:'杏黃',c:'#E8CD93',b:'#BCD1CA',t:'#75560F',p:'#FAF3E2'},{n:'藕粉',c:'#E5C3C6',b:'#CBCADB',t:'#87404D',p:'#F9EFF0'},{n:'淡墨',c:'#BAC0C6',b:'#E8D9B8',t:'#3E4A57',p:'#EFF1F3'}];
 /* 散落的對話被一條線穿起，進到紙上變成整齊字行 */
 const thread=ink([[14,112],[52,78],[104,66],[148,84],[176,128],[214,160],[262,150],[306,104],[318,58],[290,34],[262,62],[284,112],[340,122],[392,92],[430,74],[474,72],[524,74]],[5,9,6,10,7,12,7,10,6,11,7,12,6,9,11,8,5]);
 const art=t=>[[PA,'M34 34 92 24 158 31 166 62 160 104 118 112 84 109 58 134 60 108 30 102 26 66Z'],[TH[t].b,'M142 134 196 124 262 130 270 166 262 202 236 206 244 230 208 207 150 204 138 170Z'],[PA,'M398 24 470 18 556 25 562 120 555 222 478 228 402 220 394 128Z'],[K,thread],[K,ink([[428,112],[470,109],[526,112]],[6,10,5])],[K,ink([[430,148],[478,150],[520,146]],[10,6,8])],[K,ink([[429,184],[456,182],[484,185]],[6,10,5])]];
@@ -252,7 +252,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
  let no=0;const fresh=pages.length===1?hh+30:-1;
  r.secs.forEach((s,si)=>{const ims=s.imgs.filter(i=>pics.has(i.id)),body=(s.text||'').trim(),hd=(s.head||'').trim();if(!ims.length&&!body&&!hd)return;
   const nums=ims.map(()=>++no),caps=ims.map((im,i)=>`圖${nums[i]}${im.cap.trim()?'　'+im.cap.trim():''}`);
-  /* 太長的截圖切成幾截，並排接著看 */
+  /* 太長的照片切成幾截，並排接著看 */
   const cut=im=>{const b=box(im),a=ratio(im);if(a<=2.9)return[b];const n=Math.ceil(a/2.1),o=.025*b.h;return Array.from({length:n},(_,i)=>{const y0=Math.max(b.y,b.y+b.h*i/n-o);return{x:b.x,w:b.w,y:y0,h:Math.min(b.y+b.h,b.y+b.h*(i+1)/n)-y0}})};
   const port=ims.map(i=>ratio(i)>1.15);
   let lay=s.lay||'auto';if(lay==='auto')lay=ims.length===1&&port[0]&&fs<1.45&&body.length<260/Math.max(1,fs*fs/1.44)?'side':ims.length>1&&ims.some(i=>i.cap.trim().length>46)?'side':ims.length===1?1:port.filter(Boolean).length*2>ims.length?Math.min(2,ims.reduce((n,i)=>n+cut(i).length,0)):2;
@@ -287,7 +287,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+3);x.lineTo(M+CW*.6,Y);x.lineTo(M+CW,Y+4);x.lineTo(M+CW-2,Y+h-2);x.lineTo(M+CW*.35,Y+h);x.lineTo(M+3,Y+h-3);x.fill();
    x.fillStyle=K;x.textBaseline='middle';x.font=FK(22*fs);x.fillText('總結',M+22,Y+12+15*fs);
    let X=M+22;const by=Y+12+30*fs+bz*.62;x.font=F(sz);x.fillText('合共',X,by+1);X+=x.measureText('合共').width+8;
-   for(const[n,u]of[[g.pic,'張截圖'],[g.msg,'個微信']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
+   for(const[n,u]of[[g.pic,'張照片'],[g.msg,'個信息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  /* 謝謝師父 */
  if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),B=two?126:156,h=thx?B*.8:room()>=B+28?B:room()>=(two?100:128)?(two?96:112):(np(),B),k=h/B;if(!thx&&room()-h>=20)y+=20;const Y=thx?thx-h-2:y,ix=thx?14:0;
@@ -313,7 +313,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   x.fillStyle=K;x.fillText(s,Lx+(w-tw)/2,(ty+by)/2+1)}));
  return pages};
 const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
-const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張截圖片個微信圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
+const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張截照片片個信息微圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
 
 /* ---------- 狀態 ---------- */
 let R=null,hist=[],pT,sT,pvN=0;
@@ -329,7 +329,7 @@ const newSec=()=>({id:uid(),head:'',text:'',imgs:[],lay:'auto'});
 let FK0=0;try{FK0=+localStorage.getItem('crb-fr')||0}catch(e){}
 let FZ=1;try{FZ=+localStorage.getItem('crb-fz')||1}catch(e){}
 const blank=()=>{let f='';try{f=localStorage.getItem('crb-from')||''}catch(e){}return{id:uid(),title:'',to:'師父',from:f,date:today(),ask:'',th:0,fs:1,fz:FZ,fr:FK0,...(PAPER?{paper:PAPER}:{}),secs:[newSec()]}};
-const openR=async r=>{const need=imgIds(r).filter(i=>!pics.has(i));if(need.length>3)toast('正在讀取截圖…',0);for(let i=0;i<need.length;i+=5)await Promise.all(need.slice(i,i+5).map(load));if(need.length>3)$('toast').hidden=true;const miss=need.filter(i=>!pics.has(i)).length;if(miss)toast(`有 ${miss} 張截圖還沒下載，連上網絡後再打開這份報告`,6000);R=r;dirty=0;hist=[];$('undo').disabled=true;render()};
+const openR=async r=>{const need=imgIds(r).filter(i=>!pics.has(i));if(need.length>3)toast('正在讀取照片…',0);for(let i=0;i<need.length;i+=5)await Promise.all(need.slice(i,i+5).map(load));if(need.length>3)$('toast').hidden=true;const miss=need.filter(i=>!pics.has(i)).length;if(miss)toast(`有 ${miss} 張照片還沒下載，連上網絡後再打開這份報告`,6000);R=r;dirty=0;hist=[];$('undo').disabled=true;render()};
 
 /* ---------- 編輯介面 ---------- */
 for(const k of['title','to','from','date','ask']){$(k).addEventListener('focus',()=>R&&snap());$(k).addEventListener('input',e=>{R[k]=e.target.value;sumT();if(k==='from')try{localStorage.setItem('crb-from',R.from)}catch(e){}changed()})}
@@ -344,8 +344,9 @@ const sumT=()=>$('sum').textContent=[R.to&&'呈 '+R.to,R.from,fmtDate(R.date).re
 const isLi=s=>/^\s*(・|[-*•]\s|\d+[.、)]|[一二三四五六七八九十]+[、.])|　｜　/.test(s);
 const paraT=t=>{const L=String(t).replace(/\r/g,'').split('\n').flatMap(p=>{if(p.length<=150||isLi(p))return[p];const o=[];let c='';for(const q of p.match(/[^。！？!?]*[。！？!?]+[」』”）)]*|[^。！？!?]+$/g)||[p]){if(c&&c.length+q.length>110){o.push(c);c=''}c+=q}if(c){if(o.length&&c.trim().length<20)o[o.length-1]+=c;else o.push(c)}return o});
  let s='';L.forEach((l,i)=>{const p=L[i-1];s+=(!i?'':!p.trim()||!l.trim()||isLi(l)&&isLi(p)?'\n':'\n\n')+l});return s};
-$('para').onclick=()=>{let n=0;const S=R.secs.map(s=>{const t=paraT(s.text||'');if(t!==(s.text||''))n++;return t});if(!n)return toast('文字已經分好段了');snap();R.secs.forEach((s,i)=>s.text=S[i]);render();changed();toast('已分段。不合適的話，按上面的「復原」',6000)};
-const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張截圖，${g.msg} 個微信`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').disabled=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
+$('para').onclick=()=>{let n=0,m=0;const S=R.secs.flatMap(s=>{const P=splitIco(s.text||'');if(!P[0].head&&!P[0].text&&P.length>1&&!(s.head||'').trim())P.shift();if(P.length>1||P[0].head)m+=P.length>1?P.length-1:1;return P.map((p,i)=>{const t=paraT(P.length>1||p.head?p.text:s.text||'');if(t!==(s.text||''))n++;return{...(i?newSec():s),head:p.head||(i?'':s.head),text:t,imgs:i===P.length-1?s.imgs:[],lay:i===P.length-1?s.lay:'auto'}})});
+ if(!n&&!m)return toast('文字已經分好段了');snap();R.secs=S;render();changed();toast((m?`已分段，並按圖案開了 ${m} 個新段落`:'已分段')+'。不合適的話，按上面的「復原」',7000)};
+const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張照片，${g.msg} 個信息`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').hidden=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
 const sumS=o=>{R.sum={...R.sum,...o};changed()};
 for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
@@ -355,21 +356,21 @@ const lpU=()=>{const p=paperOf(R),f=pics.get(p.icon),c=$('lpC');$('lpOn').setAtt
 $('lpOn').onclick=()=>setPaper({on:!paperOf(R).on});
 $('lpI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await importImg(f);setPaper({on:true,icon:m.id});toast('已換上新頭像')}catch(x){toast('這張圖片打不開')}};
 const head=()=>{sumT();[...$('frs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frOf(R)));{const f=fsOf(R);$('fzV').textContent=Math.round(f*100)+'%';$('fzD').disabled=f<=.8;$('fzU').disabled=f>=1.8}if(!R.sample)keepPaper(R.paper);lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===fsOf(R)));$('tip').hidden=!R.sample};
-const addFiles=async(s,files)=>{const f=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''));if(!f.length)return;const me=R;snap();let bad=0,n=0;for(const x of f){toast(`正在加入 ${++n} / ${f.length}`,0);try{const im=await importImg(x);s.imgs.push(im);if(me===R){changed();flush()}}catch(e){bad++}}if(me!==R)return;toast(bad?`有 ${bad} 張圖片打不開，其餘已加入`:`已加入 ${f.length} 張截圖`);secs();changed()};
+const addFiles=async(s,files)=>{const f=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''));if(!f.length)return;const me=R;snap();let bad=0,n=0;for(const x of f){toast(`正在加入 ${++n} / ${f.length}`,0);try{const im=await importImg(x);s.imgs.push(im);if(me===R){changed();flush()}}catch(e){bad++}}if(me!==R)return;toast(bad?`有 ${bad} 張圖片打不開，其餘已加入`:`已加入 ${f.length} 張照片`);secs();changed()};
 const mvA=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];secs();changed()};
 const thumb=(im,c=el('canvas'))=>{const b=box(im),a=ratio(im),H=Math.min(340,260*a),W=H/a;c.width=Math.max(20,W);c.height=H;drawImg(c.getContext('2d'),im,b,0,0,c.width,c.height);return c};
 let cur=0;
 const secs=()=>{sumU();const h=$('secs');h.replaceChildren(...R.secs.map((s,i)=>{
  const inp=(t,k,p)=>el(t,{value:s[k]||'',onfocus(){cur=i;snap()},oninput(e){s[k]=e.target.value;changed()},...p});
- const file=el('input',{type:'file',accept:'image/*',multiple:true,'aria-label':'加入截圖',onchange(e){cur=i;addFiles(s,e.target.files)}});
+ const file=el('input',{type:'file',accept:'image/*',multiple:true,'aria-label':'加入照片',onchange(e){cur=i;addFiles(s,e.target.files)}});
  const d=el('div',{className:'sec'},
   el('div',{className:'sh'},inp('input','head',{placeholder:`第 ${i+1} 段標題`,'aria-label':'段落標題',id:'h-'+s.id}),el('button',{className:'ic',textContent:'↑','aria-label':'段落上移',disabled:!i,onclick:()=>mvA(R.secs,i,-1)}),el('button',{className:'ic',textContent:'↓','aria-label':'段落下移',disabled:i===R.secs.length-1,onclick:()=>mvA(R.secs,i,1)}),el('button',{className:'ic',textContent:'✕','aria-label':'刪除這一段',onclick(){snap();R.secs.splice(i,1);if(!R.secs.length)R.secs.push(newSec());secs();changed();toast('已刪除這一段，可以按「復原」')}})),
   inp('textarea','text',{rows:4,placeholder:'寫你的說明：發生了什麼事、你怎樣看','aria-label':'說明文字',id:'t-'+s.id}),
   el('div',{className:'shots',hidden:!s.imgs.length},...s.imgs.map((im,j)=>el('div',{className:'shot'},
-   el('button',{'aria-label':'編輯截圖：遮住、圈重點、裁剪',title:'按一下可以遮住、圈重點、裁剪',onclick:()=>editImg(i,j)},thumb(im)),
+   el('button',{'aria-label':'編輯照片：遮住、圈重點、裁剪',title:'按一下可以遮住、圈重點、裁剪',onclick:()=>editImg(i,j)},thumb(im)),
    el('textarea',{value:im.cap,placeholder:'圖片解釋','aria-label':'圖片解釋',rows:2,onfocus(){cur=i;snap()},oninput(e){im.cap=e.target.value;changed()}}),
-   el('div',{className:'mv'},el('button',{textContent:'←','aria-label':'往前移',disabled:!j,onclick:()=>mvA(s.imgs,j,-1)}),el('button',{textContent:'編輯',onclick:()=>editImg(i,j)}),el('button',{textContent:'→','aria-label':'往後移',disabled:j===s.imgs.length-1,onclick:()=>mvA(s.imgs,j,1)}),el('button',{textContent:'✕','aria-label':'刪除截圖',onclick(){snap();s.imgs.splice(j,1);secs();changed();toast('已刪除截圖，可以按「復原」')}}))))),
-  el('label',{className:'add'},el('span',{textContent:s.imgs.length?'再加截圖':'按這裡選截圖，可以一次選很多張；電腦也可以拖進來或直接貼上'}),file));const ad=d.lastChild;
+   el('div',{className:'mv'},el('button',{textContent:'←','aria-label':'往前移',disabled:!j,onclick:()=>mvA(s.imgs,j,-1)}),el('button',{textContent:'編輯',onclick:()=>editImg(i,j)}),el('button',{textContent:'→','aria-label':'往後移',disabled:j===s.imgs.length-1,onclick:()=>mvA(s.imgs,j,1)}),el('button',{textContent:'✕','aria-label':'刪除照片',onclick(){snap();s.imgs.splice(j,1);secs();changed();toast('已刪除照片，可以按「復原」')}}))))),
+  el('label',{className:'add'},el('span',{textContent:s.imgs.length?'再加照片':'按這裡選照片，可以一次選很多張；電腦也可以拖進來或直接貼上'}),file));const ad=d.lastChild;
  if(s.imgs.length){const sel=el('select',{id:'l-'+s.id,onchange(e){snap();s.lay=e.target.value;changed()}},...[['auto','自動'],['side','左圖右文'],['1','一行一張'],['2','一行兩張'],['3','一行三張'],['4','一行四張']].map(([v,t])=>el('option',{value:v,textContent:t})));sel.value=s.lay||'auto';const w=el('div',{className:'act'});d.append(w);w.append(ad,el('div',{className:'lay'},el('label',{textContent:'排版',htmlFor:sel.id}),sel))}
  d.onpointerdown=()=>cur=i;d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');cur=i;addFiles(s,e.dataTransfer.files)};
  return d}))};
@@ -388,7 +389,7 @@ addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
 new MutationObserver(()=>qa('#secs textarea').forEach(grow)).observe($('secs'),{childList:true});
 {const v=window.visualViewport;let full=innerHeight;if(v)v.addEventListener('resize',()=>{full=v.scale>1.05?full:Math.max(innerHeight,v.height);document.body.classList.toggle('typing',v.scale<=1.05&&v.height<full*.78&&/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName||''))})}
 
-/* ---------- 截圖編輯 ---------- */
+/* ---------- 照片編輯 ---------- */
 let E=null,tool='hide',drag=null;addEventListener('resize',()=>{if(E)stage()});const TT={hide:'在圖上拖一個框，把名字、頭像或電話遮住。匯出後看不到底下的內容。',mark:'在圖上拖一個框，用紅筆圈出重點。',crop:'拖一個框，只保留框內的部分。'};
 const setT=t=>{tool=t;$('tt').textContent=TT[t];qa('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};qa('[data-t]').forEach(b=>b.onclick=()=>setT(b.dataset.t));
 const editImg=(i,j)=>{snap();E={im:R.secs[i].imgs[j],i,j,un:[]};setT('hide');$('mvL').hidden=R.secs.length<2;$('iMove').replaceChildren(...R.secs.map((s,k)=>el('option',{value:k,textContent:s.head||`第 ${k+1} 段`})));$('iMove').value=i;$('dImg').showModal();document.activeElement?.blur?.();stage()};
@@ -405,7 +406,7 @@ $('iOk').onclick=()=>$('dImg').close();$('dImg').onclose=()=>{E=null;drag=null;s
 
 /* ---------- 報告清單和備份 ---------- */
 const showList=async()=>{await flush();const L=(await all()).sort((a,b)=>b.at-a.at);$('reps').replaceChildren(...L.map(r=>{const x=el('button',{textContent:'刪除'});let arm=0;x.onclick=async()=>{if(!arm){arm=1;x.textContent='確定刪除？';return}if(cfg){const m=await get('meta',r.id);if(m)await put('meta',r.id,{...m,del:1})}await del('reports',r.id);later();const keep=new Set((await all()).flatMap(q=>q.secs.flatMap(s=>s.imgs.map(i=>i.id))));for(const id of r.secs.flatMap(s=>s.imgs.map(i=>i.id)))if(!keep.has(id)){await del('images',id);pics.delete(id)}if(r.id===R.id){const rest=(await all()).sort((a,b)=>b.at-a.at);dirty=0;R=null;await openR(rest[0]||blank());flush()}showList()};
- return el('div',{className:'rep'},el('button',{async onclick(){await flush();$('dList').close();await openR(JSON.parse(JSON.stringify(r)))}},el('span',{textContent:r.title||'未命名報告'}),el('small',{textContent:`${fmtDate(r.date)}　${r.secs.reduce((n,s)=>n+s.imgs.length,0)} 張截圖${r.id===R.id?'　正在編輯':''}`})),x)}));if(!$('dList').open)$('dList').showModal()};
+ return el('div',{className:'rep'},el('button',{async onclick(){await flush();$('dList').close();await openR(JSON.parse(JSON.stringify(r)))}},el('span',{textContent:r.title||'未命名報告'}),el('small',{textContent:`${fmtDate(r.date)}　${r.secs.reduce((n,s)=>n+s.imgs.length,0)} 張照片${r.id===R.id?'　正在編輯':''}`})),x)}));if(!$('dList').open)$('dList').showModal()};
 $('list').onclick=showList;$('lX').onclick=()=>$('dList').close();
 const fname=x=>`${(R.title||'報告').replace(/[\\\/:*?"<>|\s]+/g,'_').slice(0,40)}_${R.date||today()}.${x}`;
 let OF=null;const give=async(name,data)=>{OF=new File([data],name,{type:data.type});$('oN').textContent=name;$('oS').hidden=!(navigator.canShare&&navigator.canShare({files:[OF]}));$('dOut').showModal()};
@@ -449,12 +450,18 @@ const readDocx=async buf=>{const z=await unzip(buf),X=async n=>new DOMParser().p
  block(L(doc,'body')[0]);return{z,flow,lost}};
 const CAPR=/^\s*[（(]?\s*(圖片?|图片?|照片|相片|截圖|截图|figure|fig\.?|photo|▲|△|↑)\s*[\d一二三四五六七八九十]*/i;
 /* 由上到下分段：標題開新段；圖片後面又有文字，就再開一段，保持原來的先後次序 */
+/* 行首是任何小圖案就當作新的一段，不限哪一個；笑臉、合十、讚好多數是聊天內容，不算。相同圖案連着的短句是清單，也不算 */
+const ICO=/^\s*((?:(?![\u{1F600}-\u{1F64F}\u{1F910}-\u{1F92F}\u{1F970}-\u{1F97A}\u{1F44A}-\u{1F450}\u{261D}\u{263A}\u{2639}\u{270A}-\u{270D}©®™])(?:\p{Extended_Pictographic}|\p{RI}{2}|[0-9]\uFE0F?\u20E3|[■□◆◇●○◎★☆►▷▼▽♦❖✦✧✿❀※➤➔➜⇒◾◉✓✱✳])[\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*\s*)+)/u;
+const noIco=t=>t.replace(ICO,'').replace(/[\s\uFE0F]*\p{Extended_Pictographic}[\uFE0F\s]*$/u,'').trim();
+const markIco=a=>{const k=a.map(t=>{const m=t!=null&&ICO.exec(t),x=m&&noIco(t);return x?{i:[...m[1]][0],s:x.length<=40&&!x.includes('\n')&&!/[。；，]$/.test(x)}:null});return k.map((q,i)=>!q?0:!q.s?'p':[k[i-1],k[i+1]].some(n=>n&&n.s&&n.i===q.i)?0:'h')};
+const splitIco=t=>{const L=String(t).replace(/\r/g,'').split('\n'),ix=L.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0),m=markIco(ix.map(i=>L[i])),K={};ix.forEach((i,j)=>K[i]=m[j]);const o=[{head:'',t:[]}];L.forEach((l,i)=>{if(K[i]==='h')o.push({head:noIco(l).replace(/[:：]$/,''),t:[]});else{if(K[i]==='p')o.push({head:'',t:[]});o[o.length-1].t.push(l)}});return o.map(q=>({head:q.head,text:q.t.join('\n').trim()})).filter((q,i)=>q.head||q.text||!i)};
 /* 保留原文的段落：原文有空行、有段距，或者是長段，就隔一行；清單和短句照原樣一行接一行 */
 const joinP=a=>a.reduce((s,o,i)=>{const p=a[i-1];return s+(!i?'':(o.li&&p.li)||!(o.sp||p.sa||!o.li&&!p.li&&(o.b||p.t.length>24||o.t.length>24))?'\n':'\n\n')+(o.b&&!o.t.includes('\n')?`**${o.t}**`:o.t)},'');
-const sortDoc=(flow,name)=>{flow.forEach((o,i)=>{if(o.t&&flow[i-1]?.gap)o.sp=1});const F=flow.filter(o=>!o.gap);let title='',rest=F;const ti=F.findIndex(o=>o.title);
+const sortDoc=(flow,name)=>{flow.forEach((o,i)=>{if(o.t&&flow[i-1]?.gap)o.sp=1});flow=flow.flatMap(o=>{if(!o.t||o.title||o.h||!o.t.includes('\n')||!o.t.split('\n').some(l=>ICO.test(l)))return[o];const a=[];for(const l of o.t.split('\n')){if(!l.trim()){if(a.length)a[a.length-1].sa=1;continue}if(ICO.test(l)||!a.length||a[a.length-1].ic1)a.push({...o,t:l,sp:a.length?0:o.sp,sa:0,ic1:ICO.test(l)});else a[a.length-1].t+='\n'+l}return a});
+ const F=flow.filter(o=>!o.gap);markIco(F.map(o=>o.t&&!o.li?o.t:null)).forEach((k,i)=>F[i].ic=k);let title='',rest=F;const ti=F.findIndex(o=>o.title);
  if(ti>=0&&ti<4){title=F[ti].t;rest=F.filter((_,i)=>i!==ti)}else if(F[0]?.t&&!F[0].li&&F[0].t.length<=40&&!F[0].t.includes('\n')&&(F[0].h===1&&F.filter(o=>o.h===1).length===1||!F[0].h&&(F[0].mid||F[0].b)&&F.length>1)){title=F[0].t;rest=F.slice(1)}
  const isH=o=>o.t&&!o.li&&!o.t.includes('\n')&&(o.h>0&&o.h<9&&o.t.length<=60||o.b&&o.t.length<=30&&!CAPR.test(o.t)&&!/[。，；]$/.test(o.t)||!o.h&&o.t.length<=24&&/^[一二三四五六七八九十]+[、.．]/.test(o.t));
- const S=[];let g=null;for(const o of rest){if(isH(o)){g={head:o.t.replace(/[:：]$/,''),it:[]};S.push(g)}else{if(!g){g={head:'',it:[]};S.push(g)}g.it.push(o)}}
+ const S=[];let g=null;for(const o of rest){if(o.ic==='h'||isH(o)){g={head:(noIco(o.t)||o.t).replace(/[:：]$/,''),it:[]};S.push(g)}else{if(!g||o.ic==='p'){g={head:'',it:[]};S.push(g)}g.it.push(o)}}
  const out=[];for(const g of S){const im1=g.it[0]?.img;let c={head:g.head,text:[],imgs:[]};out.push(c);
   g.it.forEach((o,i)=>{const pv=g.it[i-1],nx=g.it[i+1];
    if(o.img){if(im1&&c.text.length&&c.imgs.length){c={head:'',text:[],imgs:[]};out.push(c)}c.imgs.push({f:o.img,crop:o.crop,cap:''});return}
@@ -519,7 +526,7 @@ const pdf=async()=>{if(busy)return;busy=1;qa('[data-pdf]').forEach(b=>b.disabled
  busy=0;qa('[data-pdf]').forEach(b=>b.disabled=false)};
 qa('[data-pdf]').forEach(b=>b.onclick=pdf);
 
-/* ---------- 範例：虛構的聊天截圖 ---------- */
+/* ---------- 範例：虛構的聊天照片 ---------- */
 const fake=async(name,col,L)=>{const c=el('canvas',{width:750,height:1334}),x=c.getContext('2d');x.fillStyle='#EFEBE1';x.fillRect(0,0,750,1334);x.fillStyle=col;x.fillRect(0,0,750,130);x.fillStyle=PA;x.beginPath();x.arc(80,66,38,0,7);x.fill();x.fillStyle=K;x.font=F(34,1);x.textBaseline='middle';x.fillText(name,140,68);let y=170;
  for(const[me,t]of L){const l=wrap(t,440,F(32)),h=l.length*46+36;mc.font=F(32);const w=Math.max(...l.map(s=>mc.measureText(s).width))+52,X=me?720-w:30;x.fillStyle=me?'#CFE3DB':'#FFFFFF';x.beginPath();x.roundRect?x.roundRect(X,y,w,h,24):x.rect(X,y,w,h);x.fill();x.fillStyle=K;x.font=F(32);l.forEach((s,i)=>x.fillText(s,X+26,y+18+46*(i+.5)));y+=h+26}
  const o=el('canvas',{width:750,height:Math.min(1334,Math.max(y+20,980))});o.getContext('2d').drawImage(c,0,0);const b=await toBlob(o),id=uid();await put('images',id,b);await load(id);return id};

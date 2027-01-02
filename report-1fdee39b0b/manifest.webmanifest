@@ -1,12 +1,12 @@
 {
   "name": "聊天報告簿",
   "short_name": "聊天報告簿",
-  "description": "把聊天截圖和說明排成報告",
+  "description": "把聊天照片和說明排成報告",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#D97757",
-  "theme_color": "#D97757",
+  "background_color": "#A7C4D9",
+  "theme_color": "#A7C4D9",
   "icons": [
     {
       "src": "icon-192.png",
