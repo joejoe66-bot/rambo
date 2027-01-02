@@ -247,8 +247,8 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
  op(x=>{x.fillStyle=T.c;x.fillRect(0,0,PW,hh);x.save();const k=.37;x.translate(PW-M-600*k+16,hh/2-120*k);x.scale(k,k);for(const[f,d]of art(r.th||0)){x.fillStyle=f;x.fill(new Path2D(d))}x.restore()});
  txt(tl,M,34,FK(40*tfs),K,th);txt(ml,M,34+tl.length*th+10,F(18*fs),K,29*fs);y=hh+30;
  if((r.ask||'').trim()){const L=md(r.ask.trim(),CW-44,F(z,1)),h=L.length*lh+cl+34;if(h<BOT-M){if(h>room())np();const Y=y;op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+4);x.lineTo(M+CW*.4,Y);x.lineTo(M+CW,Y+3);x.lineTo(M+CW-3,Y+h);x.lineTo(M+CW*.55,Y+h-3);x.lineTo(M+2,Y+h);x.fill()});txt(['想請示'],M+22,Y+12,F(cz,1),T.t,cl);txt(L,M+22,Y+16+cl,F(z,1),K,lh);y+=h+28}else{flow(md(r.ask.trim(),CW,F(z,1)),M,F(z,1),K,lh);y+=24}}
- /* 圖號做成色底標籤 */
- const capT=(L,X,Y,f,c,h)=>{op(x=>{const m=/^圖\d+/.exec(L[0]||'');if(!m)return;x.font=f;const w=x.measureText(m[0]).width,z=h/1.5;x.fillStyle=T.c;x.beginPath();x.moveTo(X-7,Y+h/2-z*.68);x.lineTo(X+w+8,Y+h/2-z*.74);x.lineTo(X+w+7,Y+h/2+z*.7);x.lineTo(X-6,Y+h/2+z*.66);x.fill()});op(x=>{x.textBaseline='middle';x.fillStyle=c;x.font=f;L.forEach((s,i)=>{const m=!i&&/^圖\d+/.exec(s);if(!m)return x.fillText(s,X,Y+h*(i+.5));const w=x.measureText(m[0]).width;x.fillText(s.slice(m[0].length),X+w,Y+h*.5);x.fillStyle=K;x.font=f.replace(/^400/,'700');x.fillText(m[0],X,Y+h*.5);x.fillStyle=c;x.font=f})})};
+ /* 圖號用粗體 */
+ const capT=(L,X,Y,f,c,h)=>{op(x=>{x.textBaseline='middle';x.fillStyle=c;x.font=f;L.forEach((s,i)=>{const m=!i&&/^圖\d+/.exec(s);if(!m)return x.fillText(s,X,Y+h*(i+.5));const w=x.measureText(m[0]).width;x.fillText(s.slice(m[0].length),X+w,Y+h*.5);x.fillStyle=K;x.font=f.replace(/^400/,'700');x.fillText(m[0],X,Y+h*.5);x.fillStyle=c;x.font=f})})};
  let no=0;const fresh=pages.length===1?hh+30:-1;
  r.secs.forEach((s,si)=>{const ims=s.imgs.filter(i=>pics.has(i.id)),body=(s.text||'').trim(),hd=(s.head||'').trim();if(!ims.length&&!body&&!hd)return;
   const nums=ims.map(()=>++no),caps=ims.map((im,i)=>`圖${nums[i]}${im.cap.trim()?'　'+im.cap.trim():''}`);
@@ -278,7 +278,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
     const mxH=Math.min(full,n===1?760:n===2?740:(BOT-M)/2-cH-18);let H=Math.max(...row.map(u=>Math.min(mxH,Math.min(cw,mW)*ratio(u.im,u.b))));
     if(H+cH>room()){if(room()-cH>H*.72&&room()-cH>200)H=room()-cH;else np()}
     const used=row.length*cw+(row.length-1)*g,x0=M+(CW-used)/2;
-    let rH=0;row.forEach((u,j)=>{const a=ratio(u.im,u.b),h=Math.min(H,Math.min(cw,mW)*a),w=h/a,X=x0+j*(cw+g);pic(u.im,u.b,X+(cw-w)/2,y,w,h);const L=cL[j];mc.font=F(cz);const lw=Math.max(...L.map(s=>mc.measureText(s).width));capT(L,X+Math.max(7,(cw-lw)/2),y+h+12,F(cz),'#4A4740',cl);rH=Math.max(rH,h+12+L.length*cl)});
+    let rH=0;row.forEach((u,j)=>{const a=ratio(u.im,u.b),h=Math.min(H,Math.min(cw,mW)*a),w=h/a,X=x0+j*(cw+g);pic(u.im,u.b,X+(cw-w)/2,y,w,h);const L=cL[j];mc.font=F(cz);const lw=Math.max(...L.map(s=>mc.measureText(s).width));capT(L,X+Math.max(0,(cw-lw)/2),y+h+12,F(cz),'#4A4740',cl);rH=Math.max(rH,h+12+L.length*cl)});
     y+=rH+20}
   }
   y+=22});
