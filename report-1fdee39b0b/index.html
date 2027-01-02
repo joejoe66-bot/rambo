@@ -108,7 +108,7 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <div class="act"><button id="more">加一段</button><button id="para" style="width:100%;margin:-6px 0 16px">自動分段</button></div>
 <div class="sec" id="end"><h2 id="sumH" style="font-size:22px">總結</h2><p id="sumL" style="margin:6px 0 10px"></p>
 <textarea id="sumT" rows="3" aria-label="總結文字" placeholder="最後想補充的話（可以留空）"></textarea>
-<div class="act"><label style="display:flex;align-items:center;gap:8px">信息數目（可以改）<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">重新自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
+<div class="act"><label style="display:flex;align-items:center;gap:8px">訊息數目（可以改）<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">重新自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
 </section>
 <section id="pv" aria-label="報告預覽"><div class="ph"><h2 id="cnt">預覽</h2><button class="go" data-pdf>匯出 PDF</button></div><div class="sty"><div class="sw" id="sw" role="group" aria-label="報告顏色"></div>
 <div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.2">大字</button></div><div class="stp" role="group" aria-label="微調字體大小"><button id="fzD" aria-label="字體縮小">－</button><output id="fzV" aria-live="polite">100%</output><button id="fzU" aria-label="字體放大">＋</button></div></div><div class="frs"><span>主題</span><div class="seg" id="hss" role="group" aria-label="主題樣式"></div></div><div class="frs"><span>圖片框</span><div class="seg" id="frs" role="group" aria-label="圖片框"></div></div><div class="lp"><button id="lpOn" aria-pressed="false">專屬信紙</button><label class="add" id="lpL"><canvas id="lpC" width="72" height="72" hidden></canvas><span id="lpT">選頭像</span><input type="file" id="lpI" accept="image/*"></label></div><div id="pages"></div></section>
@@ -293,7 +293,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+3);x.lineTo(M+CW*.6,Y);x.lineTo(M+CW,Y+4);x.lineTo(M+CW-2,Y+h-2);x.lineTo(M+CW*.35,Y+h);x.lineTo(M+3,Y+h-3);x.fill();
    x.fillStyle=K;x.textBaseline='middle';x.font=FK(22*fs);x.fillText('總結',M+22,Y+12+15*fs);
    let X=M+22;const by=Y+12+30*fs+bz*.62;x.font=F(sz);x.fillText('合共',X,by+1);X+=x.measureText('合共').width+8;
-   for(const[n,u]of[[g.pic,'張照片'],[g.msg,'個信息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
+   for(const[n,u]of[[g.pic,'張照片'],[g.msg,'個訊息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  /* 謝謝師父 */
  if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),B=two?126:156,h=thx?B*.8:room()>=B+28?B:room()>=(two?100:128)?(two?96:112):(np(),B),k=h/B;if(!thx&&room()-h>=20)y+=20;const Y=thx?thx-h-2:y,ix=thx?14:0;
@@ -319,7 +319,7 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   x.fillStyle=K;x.fillText(s,Lx+(w-tw)/2,(ty+by)/2+1)}));
  return pages};
 const paint=(c,ops,k)=>{c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#FFFFFF';x.fillRect(0,0,PW,PH);x.imageSmoothingQuality='high';for(const o of ops){x.save();o(x);x.restore()}};
-const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張截照片片個信息微圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
+const fonts=async r=>{const t=JSON.stringify([r.title,r.to,r.from,r.ask,r.sum?.text,r.secs.map(s=>[s.head,s.text,s.imgs.map(i=>i.cap)])])+'謝謝'+(r.to||'')+'師父總結合共張截照片片個訊息微圖續想請示呈報告人年月日星期一二三四五六未命名（）0123456789/…';try{await Promise.race([Promise.all(['700 22px "LXGW WenKai TC"','400 15px "Noto Sans TC"','700 15px "Noto Sans TC"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
 
 /* ---------- 狀態 ---------- */
 let R=null,hist=[],pT,sT,pvN=0;
@@ -354,7 +354,7 @@ const paraT=t=>{const L=String(t).replace(/\r/g,'').split('\n').flatMap(p=>{if(p
  let s='';L.forEach((l,i)=>{const p=L[i-1];s+=(!i?'':!p.trim()||!l.trim()||isLi(l)&&isLi(p)?'\n':'\n\n')+l});return s};
 $('para').onclick=()=>{let n=0,m=0;const S=R.secs.flatMap(s=>{const P=splitIco(s.text||'');if(!P[0].head&&!P[0].text&&P.length>1&&!(s.head||'').trim())P.shift();if(P.length>1||P[0].head)m+=P.length>1?P.length-1:1;return P.map((p,i)=>{const t=paraT(P.length>1||p.head?p.text:s.text||'');if(t!==(s.text||''))n++;return{...(i?newSec():s),head:p.head||(i?'':s.head),text:t,imgs:i===P.length-1?s.imgs:[],lay:i===P.length-1?s.lay:'auto'}})});
  if(!n&&!m)return toast('文字已經分好段了');snap();R.secs=S;render();changed();toast((m?`已分段，並按圖案開了 ${m} 個新段落`:'已分段')+'。不合適的話，按上面的「復原」',7000)};
-const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張照片，${g.msg} 個信息`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').hidden=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
+const sumU=()=>{const g=tally(R);$('sumL').textContent=`合共 ${g.pic} 張照片，${g.msg} 個訊息`;if(document.activeElement!==$('sumN'))$('sumN').value=g.msg;$('sumA').hidden=!Number.isFinite(R.sum?.n);$('sumO').checked=g.on};
 const sumS=o=>{R.sum={...R.sum,...o};changed()};
 for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
