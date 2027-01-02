@@ -53,7 +53,7 @@ function doPost(e) {
     const key = PropertiesService.getScriptProperties().getProperty('KEY');
     if (!key || typeof q.key !== 'string' || q.key !== key) out = { error: 'auth' };
     else {
-      const api = { list_, getReport_, saveReport_, removeReport_, putImage_, getImage_ };
+      const api = { list_, getReport_, saveReport_, removeReport_, putImage_, getImage_, getDoc_ };
       const f = Object.prototype.hasOwnProperty.call(api, q.fn + '_') ? api[q.fn + '_'] : null;
       out = f ? { ok: f.apply(null, q.args || []) } : { error: 'fn' };
     }
@@ -133,4 +133,29 @@ function putImage_(id, b64) {
 function getImage_(id) {
   const q = folder_().getFilesByName(id_(id) + '.jpg');
   return q.hasNext() ? Utilities.base64Encode(q.next().getBlob().getBytes()) : null;
+}
+
+/** 讀取一份 Google 文件或 Word 檔，原件不會改動 */
+function getDoc_(id) {
+  if (!/^[\w-]{20,}$/.test(String(id))) throw new Error('doc-open');
+  const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  let f;
+  try { f = DriveApp.getFileById(id); } catch (e) { throw new Error('doc-open'); }
+  const type = f.getMimeType();
+  let bytes;
+  if (type === DOCX) bytes = f.getBlob().getBytes();
+  else if (type === 'application/vnd.google-apps.document') {
+    const r = UrlFetchApp.fetch('https://docs.google.com/document/d/' + id + '/export?format=docx', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error(r.getResponseCode() === 413 ? 'doc-size' : 'doc-open');
+    bytes = r.getBlob().getBytes();
+  } else throw new Error('doc-type');
+  if (bytes.length > 34e6) throw new Error('doc-size');
+  return { name: f.getName().replace(/\.docx$/i, ''), data: Utilities.base64Encode(bytes) };
+}
+
+/** 更新後執行一次，讓 Google 詢問讀取文件的授權 */
+function authorize() {
+  UrlFetchApp.fetch('https://www.google.com/generate_204', { muteHttpExceptions: true });
+  DriveApp.getRootFolder();
+  Logger.log('授權完成');
 }

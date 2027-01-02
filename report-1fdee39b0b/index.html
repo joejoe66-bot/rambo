@@ -73,7 +73,7 @@ main{max-width:1400px;margin:auto;padding:20px 20px 60px;display:grid;grid-templ
 .add:focus-within{outline:3px solid var(--hot)}
 .add input{position:absolute;width:1px;height:1px;opacity:0}
 .lay{display:flex;align-items:center;gap:10px;margin-top:12px}.lay select{width:auto;min-height:44px}
-#more{width:100%;min-height:56px;font-weight:700;margin-bottom:16px}
+#gB{width:100%;margin-bottom:12px}#more{width:100%;min-height:56px;font-weight:700;margin-bottom:16px}
 #pv{background:var(--desk);border-radius:22px 18px 24px 16px;padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 #pv canvas{display:block;width:100%;max-width:700px;margin:0 auto 16px;background:#fff;box-shadow:0 2px 0 #0002}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
@@ -96,6 +96,7 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <div id="tip" hidden>這是一份範例，人物和內容都是虛構的。按「新報告」開始寫你自己的。</div>
 <main>
 <section id="ed">
+<button id="gB"><b>匯入 Google 文件或 Word</b></button>
 <div class="meta"><label class="w">報告題目<input id="title"></label></div>
 <details id="info"><summary id="sum">呈給、日期和請示</summary><div class="meta">
 <label>呈給<input id="to"></label><label>報告人<input id="from"></label><label class="d">日期<input id="date" type="date"></label>
@@ -130,6 +131,12 @@ dialog::backdrop{background:#141413b0}
 <dialog id="dList" aria-label="我的報告"><div class="dh"><h2>我的報告</h2><button id="lX">關閉</button></div><div id="reps"></div>
 
 <div class="row"><button id="bk">備份這份報告</button><label class="add" style="margin:0;min-height:44px;padding:6px 16px">匯入備份<input type="file" id="imp" accept=".json,application/json"></label></div></dialog>
+<dialog id="dDoc" aria-label="匯入文件"><div class="dh"><h2>匯入文件</h2><button id="gX">關閉</button></div>
+<p style="margin:0 0 12px">會自動認出標題、段落、文字和照片，排成一份新報告。原來的文件不會改動。</p>
+<form id="gFm" novalidate><label>Google 文件連結<input id="gU" type="url" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/document/d/…"></label>
+<div class="row"><button id="gGo" class="go">匯入</button></div></form>
+<label class="add"><span>或者選 Word 檔（.docx）</span><input type="file" id="gF" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+<p id="gMsg" role="status" style="min-height:1.6em"></p></dialog>
 <dialog id="dSync" aria-label="同步"><div class="dh"><h2>同步</h2><button id="sX">關閉</button></div><p id="sInfo"></p>
 <form id="sForm"><label>後台網址<input id="sUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" required></label>
 <label style="margin-top:10px">密碼<input id="sKey" type="password" autocomplete="current-password" required></label>
@@ -216,7 +223,7 @@ const tally=r=>{const q=r.sum||{},f=r.secs.filter(s=>(s.head||'').trim()||(s.tex
 const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
 let rawPage=false;
-const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon),two=face&&face.naturalWidth>face.naturalHeight*1.4;let y=0;BOT=!LP.on?PH-64:two?PH-132:PH-112;
+const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*fs,cl=cz*1.5,pages=[[]],LP=paperOf(r),face=LP.on&&pics.get(LP.icon),two=face&&face.naturalWidth>face.naturalHeight*1.4;let y=0;BOT=!LP.on?PH-64:two?PH-104:PH-112;
  const op=f=>pages[pages.length-1].push(f),np=()=>{pages.push([]);y=M},room=()=>BOT-y;
  const txt=(L,X,Y,f,c,h)=>op(x=>{x.fillStyle=c;x.textBaseline='middle';L.forEach((s,i)=>{const b=s[0]==='\u0001';x.font=b?f.replace(/^400/,'700'):f;x.fillText(b?s.slice(1):s,X,Y+h*(i+.5))})});
  /* 貼上的文字常帶 ** 和 #：整行的變成粗體小標題，其餘去掉符號 */
@@ -261,27 +268,27 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=r.fs>1?1.2:1,z=20*fs,lh=z*1.6,cz=17*
   }
   y+=22});
  /* 總結 */
- const g=tally(r);if(g.on&&g.any){const sz=17*fs,sl=sz*1.55,L=g.text?md(g.text,CW-44,F(sz)):[],bz=25*fs,top=30*fs+bz*1.3+20,fit=top+L.length*sl+16,inBox=fit<BOT-M,h=inBox?fit:top+4;if(h>room())np();const Y=y;
+ let thx=0;const g=tally(r);if(g.on&&g.any){const sz=17*fs,sl=sz*1.55,L=g.text?md(g.text,CW-44,F(sz)):[],bz=25*fs,top=30*fs+bz*1.3+20,fit=top+L.length*sl+16,inBox=fit<BOT-M,h=inBox?fit:top+4;const tn=LP.on&&h+150<BOT-M?(two?122:150):0;thx=tn&&h+tn>room()&&h<=room()&&inBox&&L.every(q=>{mc.font=F(sz,1);return mc.measureText(q).width<CW*.46})?y+h:0;if(!thx&&h+tn>room())np();const Y=y;
   op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+3);x.lineTo(M+CW*.6,Y);x.lineTo(M+CW,Y+4);x.lineTo(M+CW-2,Y+h-2);x.lineTo(M+CW*.35,Y+h);x.lineTo(M+3,Y+h-3);x.fill();
    x.fillStyle=K;x.textBaseline='middle';x.font=FK(22*fs);x.fillText('總結',M+22,Y+12+15*fs);
    let X=M+22;const by=Y+12+30*fs+bz*.62;x.font=F(sz);x.fillText('合共',X,by+1);X+=x.measureText('合共').width+8;
    for(const[n,u]of[[g.pic,'張圖片'],[g.msg,'個消息']]){x.font=FK(bz);x.fillStyle=T.t;x.fillText(String(n),X,by);X+=x.measureText(String(n)).width+6;x.font=F(sz);x.fillStyle=K;x.fillText(u,X,by+1);X+=x.measureText(u).width+20}});
   if(inBox){txt(L,M+22,Y+top,F(sz),K,sl);y+=h}else{y+=h+14;flow(md(g.text,CW,F(sz)),M,F(sz),K,sl)}}
  /* 謝謝師父 */
- if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),h=room()>=184?156:room()>=128?112:(np(),156),k=h/156;if(room()-h>=20)y+=20;const Y=y;
-  op(x=>{x.save();x.translate(PW-M,Y);x.scale(k,k);/* 兩個姿勢的圖：左邊拿頁碼紙，右邊合十 */
-   const fw=!face?0:two?94:148*face.naturalWidth/face.naturalHeight;if(two){const w=face.naturalWidth/2,h=face.naturalHeight,g=164/h;x.drawImage(face,w,0,w,h,-fw/2-w*g*.4882,-15,w*g,164)}else if(face)x.drawImage(face,-fw,1,fw,148);
+ if(LP.on){const t='謝謝'+((r.to||'').trim()||'師父').slice(0,10),B=two?126:156,h=thx?B*.8:room()>=B+28?B:room()>=(two?100:128)?(two?96:112):(np(),B),k=h/B;if(!thx&&room()-h>=20)y+=20;const Y=thx?thx-h-2:y,ix=thx?14:0;
+  op(x=>{x.save();x.translate(PW-M-ix,Y);x.scale(k,k);if(two)x.translate(0,-28);/* 兩個姿勢的圖：左邊拿頁碼紙，右邊合十 */
+   const fw=!face?0:two?66:148*face.naturalWidth/face.naturalHeight;if(two){const w=face.naturalWidth/2,h=face.naturalHeight,g=116/h;x.drawImage(face,w,0,w,h,-fw/2-w*g*.4882,33,w*g,116)}else if(face)x.drawImage(face,-fw,1,fw,148);
    x.font=FK(38);const tw=x.measureText(t).width,X=-fw-tw-56;x.fillStyle=K;x.textBaseline='middle';x.fillText(t,X,110);
    const hx=X+tw+20,hy=108;x.fillStyle='#D9695F';x.fill(new Path2D(`M${hx} ${hy+12}C${hx-18} ${hy-1} ${hx-12} ${hy-15} ${hx-1} ${hy-6}C${hx+8} ${hy-17} ${hx+19} ${hy-3} ${hx} ${hy+12}Z`));
-   x.fillStyle=T.c;x.fill(new Path2D(ink([[X-14,149],[X+tw*.5,152],[-fw,148],[-fw*.45,151],[3,148]],[2,4.4,3,4.4,2])));x.restore()});y+=h}
+   x.fillStyle=T.c;x.fill(new Path2D(ink([[X-14,149],[X+tw*.5,152],[-fw,148],[-fw*.45,151],[3,148]],[2,4.4,3,4.4,2])));x.restore()});if(!thx)y+=h}
  const n=pages.length;
  if(LP.on)pages.forEach((p,i)=>p.unshift(x=>{x.fillStyle='#FFFCF4';x.fillRect(0,0,PW,PH);if(i){x.fillStyle=T.c;x.fill(new Path2D(`M0 0H${PW}V13L${PW*.7} 17L${PW*.38} 12L0 16Z`))}}));
  pages.forEach((p,i)=>p.push(x=>{x.fillStyle='#6B675C';x.font=F(14);x.textBaseline='middle';const a=(r.title||'未命名報告'),ti=a.length>30?a.slice(0,30)+'…':a,s=`${i+1} / ${n}`;
   if(!LP.on){x.fillText(ti,M,PH-34);x.fillText(s,PW-M-x.measureText(s).width,PH-34);return}
   /* 一條線從左邊走到頁碼紙，她托著臉靠在紙上 */
-  if(two){x.fillText(ti,M,PH-58);const W=face.naturalWidth/2,H=face.naturalHeight,g=.118*1058/H,X=PW-M-.8141*W*g,Y=PH-16-.9972*H*g,q=PH-34,e=X+.165*W*g,t2=s.length>6?s.replace(/ /g,''):s;
+  if(two){x.fillText(ti,M,PH-58);const W=face.naturalWidth/2,H=face.naturalHeight,g=.088*1058/H,X=PW-M-.8141*W*g,Y=PH-16-.9972*H*g,q=PH-34,e=X+.165*W*g,t2=s.length>6?s.replace(/ /g,''):s;
    x.fillStyle=K;x.fill(new Path2D(ink([[M,q],[M+110,q-5],[M+240,q+3],[M+350,q],[M+404,q-9],[M+420,q-26],[M+403,q-37],[M+385,q-26],[M+399,q-7],[M+455,q+2],[M+540,q-4],[e+3,q+2]],[1.4,3.2,1.8,3,2.2,3.2,2,3,2,3.2,1.8,2.2])));
-   x.drawImage(face,0,0,W,H,X,Y,W*g,H*g);x.font=F(t2.length>4&&t2!==s?13.5:15.5,1);x.fillStyle=K;x.fillText(t2,X+.4853*W*g-x.measureText(t2).width/2,Y+.915*H*g);return}
+   x.drawImage(face,0,0,W,H,X,Y,W*g,H*g);x.font=F(t2!==s?10.5:12.5,1);x.fillStyle=K;x.fillText(t2,X+.4853*W*g-x.measureText(t2).width/2,Y+.915*H*g);return}
   x.fillText(ti,M,PH-58);x.font=F(16,1);const tw=x.measureText(s).width,w=Math.max(78,tw+26),R=PW-M,Lx=R-w,ty=PH-46,by=PH-19,q=PH-33;
   const I=(P,W,c=K)=>{x.fillStyle=c;x.fill(new Path2D(ink(P,W)))};
   I([[M,q],[M+110,q-5],[M+240,q+3],[M+350,q],[M+404,q-9],[M+420,q-26],[M+403,q-37],[M+385,q-26],[M+399,q-7],[M+455,q+2],[M+540,q-4],[Lx,q]],[1.4,3.2,1.8,3,2.2,3.2,2,3,2,3.2,1.8,2.2]);
@@ -384,6 +391,62 @@ const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f
 $('bk').onclick=async()=>{try{const im={};for(const id of imgIds(R)){const b=await get('images',id);if(b)im[id]=await b64(b)}await give(fname('json'),new Blob([JSON.stringify({app:'chat-report-book',report:R,images:im})],{type:'application/json'}));toast('備份已準備好')}catch(e){toast('備份沒有下載成功，請再試一次')}};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chat-report-book')throw 0;const map={};for(const id in d.images){const u=d.images[id];if(!/^data:image\/(jpeg|png|webp|gif);base64,/.test(u))throw 0;const bin=atob(u.split(',')[1]),a=Uint8Array.from(bin,c=>c.charCodeAt(0));map[id]=uid();await put('images',map[id],new Blob([a],{type:/^data:([^;]+)/.exec(u)[1]}))}
  const r=d.report;r.id=uid();delete r.at;await flush();r.secs.forEach(s=>s.imgs=s.imgs.filter(i=>map[i.id]).map(i=>({...i,id:map[i.id]})));if(r.paper?.icon)r.paper={...r.paper,icon:map[r.paper.icon]};$('dList').close();await openR(r);flush();toast('已匯入備份')}catch(x){toast('這個檔案不是聊天報告簿的備份')}};
+
+/* ---------- 匯入 Google 文件／Word：讀 .docx，認出題目、段落、文字、圖片和圖片解釋 ---------- */
+const unzip=async buf=>{const u=new Uint8Array(buf),v=new DataView(buf),td=new TextDecoder();let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('not-docx');
+ const m=new Map();let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i>0;i--){if(v.getUint32(p,true)!==0x02014b50)break;const nl=v.getUint16(p+28,true);m.set(td.decode(u.subarray(p+46,p+46+nl)),{z:v.getUint16(p+10,true),c:v.getUint32(p+20,true),o:v.getUint32(p+42,true)});p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+ return{has:n=>m.has(n),bytes:async n=>{const q=m.get(n);if(!q)return null;const s=q.o+30+v.getUint16(q.o+26,true)+v.getUint16(q.o+28,true),d=u.subarray(s,s+q.c);if(!q.z)return d;if(!window.DecompressionStream)throw Error('old-browser');return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())},async text(n){const b=await this.bytes(n);return b?td.decode(b):''}}};
+const IMGT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',heic:'image/heic',tif:'image/tiff',tiff:'image/tiff',svg:'image/svg+xml'};
+const readDocx=async buf=>{const z=await unzip(buf),X=async n=>new DOMParser().parseFromString(await z.text(n)||'<a/>','application/xml'),L=(e,n)=>[...e.getElementsByTagName('*')].filter(k=>k.localName===n),kid=(e,n)=>e&&[...e.children].find(k=>k.localName===n),at=(e,n)=>{if(!e)return null;for(const a of e.attributes)if(a.localName===n)return a.value;return null};
+ if(!z.has('word/document.xml'))throw Error('not-docx');
+ const[doc,rels,sty,num]=await Promise.all(['word/document.xml','word/_rels/document.xml.rels','word/styles.xml','word/numbering.xml'].map(X));
+ const R1={};for(const r of L(rels,'Relationship'))if(r.getAttribute('TargetMode')!=='External'){const t=r.getAttribute('Target');R1[r.getAttribute('Id')]=t[0]==='/'?t.slice(1):'word/'+t.replace(/^\.\//,'')}
+ const ST={};const SN={};for(const s of L(sty,'style')){const k=at(s,'styleId'),q=kid(kid(s,'pPr'),'numPr');ST[k]=(at(kid(s,'name'),'val')||'').toLowerCase();if(q)SN[k]=at(kid(q,'numId'),'val')}
+ const AB={},NF={};for(const a of L(num,'abstractNum')){const o=AB[at(a,'abstractNumId')]={};for(const l of L(a,'lvl'))o[at(l,'ilvl')]=at(kid(l,'numFmt'),'val')}for(const n of L(num,'num'))NF[at(n,'numId')]=AB[at(kid(n,'abstractNumId'),'val')]||{};
+ const cnt={},flow=[];let lost=0,row=0,rows=0;const on=e=>e&&!['0','false','none'].includes(at(e,'val')||'1');
+ const para=p=>{const pr=kid(p,'pPr'),sn=ST[at(kid(pr,'pStyle'),'val')]||'',out=[];let t='',len=0,bold=0;
+  const txt=s=>{t+=s};
+  const walk=(e,b)=>{for(const k of e.children){const n=k.localName;if(['pPr','del','Fallback','instrText','moveFrom'].includes(n))continue;
+   if(n==='r'){walk(k,on(kid(kid(k,'rPr'),'b')))}
+   else if(n==='t'){txt(k.textContent);const c=k.textContent.trim().length;len+=c;if(b)bold+=c}
+   else if(n==='tab')txt('　');else if(n==='br'||n==='cr')at(k,'type')==='page'||txt('\n');
+   else if(n==='blip'||n==='imagedata'){const f=R1[at(k,'embed')||at(k,'id')];if(!f){lost++;continue}const s=n==='blip'&&kid(k.parentElement,'srcRect'),c=s?['l','t','r','b'].map(q=>Math.max(0,+(at(s,q)||0)/1e5)):null;
+    if(t.trim())out.push({t});t='';out.push({img:f,crop:c&&c.some(q=>q>.002)&&c[0]+c[2]<.98&&c[1]+c[3]<.98?{x:c[0],y:c[1],w:1-c[0]-c[2],h:1-c[1]-c[3]}:null})}
+   else walk(k,b)}};
+  walk(p,false);if(t.trim())out.push({t});
+  const np=kid(pr,'numPr'),id=np&&kid(np,'numId')?at(kid(np,'numId'),'val'):SN[at(kid(pr,'pStyle'),'val')],lv=at(kid(np,'ilvl'),'val')||'0',h=/^(heading|標題|标题)\s*([1-6])/.exec(sn),align=at(kid(pr,'jc'),'val');
+  for(const o of out)if(o.t){let s=o.t.replace(/[ \u00a0]+$/gm,'').replace(/^\n+|\n+$/g,'').trim();
+    o.title=/^(title|標題|标题)$/.test(sn);o.h=h?+h[2]:/^(subtitle|副標題|副标题)$/.test(sn)?9:0;o.b=len>0&&bold/len>.9;o.mid=align==='center';
+    if(id&&id!=='0'&&!o.h&&!o.title){const f=NF[id]?.[lv];if(f&&f!=='bullet'&&f!=='none'){const c=cnt[id]=cnt[id]||{};c[lv]=(c[lv]||0)+1;for(const q in c)if(+q>+lv)c[q]=0;s=c[lv]+'. '+s}else s='・'+s;o.li=1}
+    o.t=s}
+  if(!out.length)flow.push({gap:1});else flow.push(...out.map(o=>row?{...o,row}:o))};
+ const block=e=>{for(const k of e.children){if(k.localName==='p')para(k);else if(k.localName==='tbl'){for(const r of [...k.children].filter(q=>q.localName==='tr')){if(L(r,'blip').length||L(r,'imagedata').length){row=++rows;for(const c of r.children)c.localName==='tc'&&block(c);row=0}else{const s=[...r.children].filter(q=>q.localName==='tc').map(c=>L(c,'p').map(p=>L(p,'t').map(t=>t.textContent).join('')).join(' ').trim()).filter(Boolean).join('　｜　');if(s)flow.push({t:s,h:0,li:1})}}}else if(k.localName==='sdt'){const c=kid(k,'sdtContent');c&&block(c)}else if(['ins','customXml','smartTag'].includes(k.localName))block(k)}};
+ block(L(doc,'body')[0]);return{z,flow,lost}};
+const CAPR=/^\s*[（(]?\s*(圖片?|图片?|照片|相片|截圖|截图|figure|fig\.?|photo|▲|△|↑)\s*[\d一二三四五六七八九十]*/i;
+/* 由上到下分段：標題開新段；圖片後面又有文字，就再開一段，保持原來的先後次序 */
+const sortDoc=(flow,name)=>{const F=flow.filter(o=>!o.gap);let title='',rest=F;const ti=F.findIndex(o=>o.title);
+ if(ti>=0&&ti<4){title=F[ti].t;rest=F.filter((_,i)=>i!==ti)}else if(F[0]?.t&&!F[0].li&&F[0].t.length<=40&&!F[0].t.includes('\n')&&(F[0].h===1&&F.filter(o=>o.h===1).length===1||!F[0].h&&(F[0].mid||F[0].b)&&F.length>1)){title=F[0].t;rest=F.slice(1)}
+ const isH=o=>o.t&&!o.li&&!o.t.includes('\n')&&(o.h>0&&o.h<9&&o.t.length<=60||o.b&&o.t.length<=30&&!CAPR.test(o.t)&&!/[。，；]$/.test(o.t)||!o.h&&o.t.length<=24&&/^[一二三四五六七八九十]+[、.．]/.test(o.t));
+ const S=[];let g=null;for(const o of rest){if(isH(o)){g={head:o.t.replace(/[:：]$/,''),it:[]};S.push(g)}else{if(!g){g={head:'',it:[]};S.push(g)}g.it.push(o)}}
+ const out=[];for(const g of S){const im1=g.it[0]?.img;let c={head:g.head,text:[],imgs:[]};out.push(c);
+  g.it.forEach((o,i)=>{const pv=g.it[i-1],nx=g.it[i+1];
+   if(o.img){if(im1&&c.text.length&&c.imgs.length){c={head:'',text:[],imgs:[]};out.push(c)}c.imgs.push({f:o.img,crop:o.crop,cap:''});return}
+   if(o.row&&pv?.row===o.row&&c.imgs.length){const q=c.imgs[c.imgs.length-1];q.cap+=(q.cap?'\n':'')+o.t;return}
+   if(pv?.img&&c.imgs.length&&o.t.length<=80&&!o.li&&(CAPR.test(o.t)||o.mid)){c.imgs[c.imgs.length-1].cap=o.t.replace(/^\s*[（(]?\s*(圖片?|图片?|照片|相片|截圖|截图|figure|fig\.?|photo|▲|△|↑)\s*[\d一二三四五六七八九十]*\s*[）)]?\s*[:：.、\-–—]?\s*/i,'');return}
+   if(c.imgs.length&&!im1){c={head:'',text:[],imgs:[]};out.push(c)}
+   c.text.push(o.b&&!o.t.includes('\n')?`**${o.t}**`:o.t)})}
+ return{title:title||name||'',secs:out.filter(s=>s.head||s.text.length||s.imgs.length)}};
+const importDoc=async(buf,name)=>{const{z,flow,lost}=await readDocx(buf),d=sortDoc(flow,name),me=R,total=flow.filter(o=>o.img).length;if(!d.secs.length)throw Error('empty');let n=0,bad=lost;const secsN=[];
+ for(const s of d.secs){const k={...newSec(),head:s.head,text:s.text.join('\n')};for(const q of s.imgs){say(`正在讀取第 ${++n} / ${total} 張圖片…`);try{const ty=IMGT[q.f.split('.').pop().toLowerCase()];if(!ty)throw 0;const im=await importImg(new File([await z.bytes(q.f)],q.f.split('/').pop(),{type:ty}));im.cap=q.cap;im.crop=q.crop;k.imgs.push(im)}catch(e){if(e&&e.name==='QuotaExceededError')throw e;bad++}}secsN.push(k)}
+ const r={...blank(),title:d.title.slice(0,120),secs:secsN};await flush();await openR(r);changed();await flush();setV('e');scrollTo(0,0);return{n:n-(bad-lost),s:secsN.length,bad}};
+const say=t=>$('gMsg').textContent=t;
+const runImport=async f=>{const b=[$('gGo'),$('gF')];b.forEach(e=>e.disabled=true);try{const[buf,name]=await f();say('正在認出段落和圖片…');const r=await importDoc(buf,name);$('dDoc').close();$('gU').value='';say('');toast(`已匯入：${r.s} 段、${r.n} 張圖片${r.bad?`，另有 ${r.bad} 張圖讀不到，請自己補上`:''}。請看一次排版`,8000)}
+ catch(e){console.error(e);const m=String(e&&e.message||e);say(m==='not-docx'?'這個檔案不是 Word（.docx）文件。舊的 .doc 請先另存為 .docx。':m==='old-browser'?'這部裝置的系統太舊，讀不到文件，請更新系統或改用電腦。':m==='empty'?'這份文件裡找不到文字或圖片。':m.includes('doc-size')?'文件太大了。請在 Google 文件按「檔案 → 下載 → Word」，再用下面的「選 Word 檔」匯入。':m.includes('doc-type')?'這個連結不是 Google 文件或 Word 檔。':m==='no-sync'?'用連結匯入要先連接你的 Google。請先打開你的秘密連結，或按「設定同步」；也可以用「選 Word 檔」。':/script.external_request|UrlFetchApp/.test(m)?'後台還沒有授權讀取文件。請先用「選 Word 檔」。':m==='fn'?'後台還沒有更新，暫時讀不到連結。可以先用「選 Word 檔」。':/doc-open|No item|permission|not found/i.test(m)?'打不開這份文件。請確認連結正確，而且你的 Google 帳號可以看到它。':'匯入沒有成功，請檢查網絡後再試。')}
+ b.forEach(e=>e.disabled=false)};
+$('gB').onclick=()=>{say('');$('dDoc').showModal()};$('gX').onclick=()=>$('dDoc').close();
+$('gF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)runImport(async()=>[await f.arrayBuffer(),f.name.replace(/\.docx$/i,'')])};
+$('gFm').onsubmit=e=>{e.preventDefault();const u=$('gU').value.trim(),m=/(?:docs|drive)\.google\.com\/(?:[^?#]*\/d\/|open\?(?:[^#]*&)?id=)([\w-]{20,})/.exec(u);if(!m){say('連結不對。請在 Google 文件按「共用 → 複製連結」，再貼到這裡。');return}runImport(()=>getDoc(m[1]))};
+const getDoc=async id=>{if(!cfg)throw Error('no-sync');say('正在從 Google 取得文件…');const x=await api('getDoc',id);return[Uint8Array.from(atob(x.data),c=>c.charCodeAt(0)).buffer,x.name]};
 
 /* ---------- PDF ---------- */
 let busy=0;
