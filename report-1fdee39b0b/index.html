@@ -111,7 +111,7 @@ body.typing .tabs{display:none}.mv button{font-size:15px}
 <div class="act"><label style="display:flex;align-items:center;gap:8px">信息數目（可以改）<input id="sumN" type="number" inputmode="numeric" min="0" max="99999" style="width:104px"></label><button id="sumA">重新自動計算</button><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sumO" type="checkbox" style="width:22px;height:22px">放在報告最後</label></div></div>
 </section>
 <section id="pv" aria-label="報告預覽"><div class="ph"><h2 id="cnt">預覽</h2><button class="go" data-pdf>匯出 PDF</button></div><div class="sty"><div class="sw" id="sw" role="group" aria-label="報告顏色"></div>
-<div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.2">大字</button></div><div class="stp" role="group" aria-label="微調字體大小"><button id="fzD" aria-label="字體縮小">－</button><output id="fzV" aria-live="polite">100%</output><button id="fzU" aria-label="字體放大">＋</button></div></div><div class="frs"><span>圖片框</span><div class="seg" id="frs" role="group" aria-label="圖片框"></div></div><div class="lp"><button id="lpOn" aria-pressed="false">專屬信紙</button><label class="add" id="lpL"><canvas id="lpC" width="72" height="72" hidden></canvas><span id="lpT">選頭像</span><input type="file" id="lpI" accept="image/*"></label></div><div id="pages"></div></section>
+<div class="seg" role="group" aria-label="字體大小"><button data-fs="1">標準字</button><button data-fs="1.2">大字</button></div><div class="stp" role="group" aria-label="微調字體大小"><button id="fzD" aria-label="字體縮小">－</button><output id="fzV" aria-live="polite">100%</output><button id="fzU" aria-label="字體放大">＋</button></div></div><div class="frs"><span>主題</span><div class="seg" id="hss" role="group" aria-label="主題樣式"></div></div><div class="frs"><span>圖片框</span><div class="seg" id="frs" role="group" aria-label="圖片框"></div></div><div class="lp"><button id="lpOn" aria-pressed="false">專屬信紙</button><label class="add" id="lpL"><canvas id="lpC" width="72" height="72" hidden></canvas><span id="lpT">選頭像</span><input type="file" id="lpI" accept="image/*"></label></div><div id="pages"></div></section>
 </main>
 <div class="tabs"><button data-v="e" aria-pressed="true">編輯</button><button data-v="p" aria-pressed="false">預覽</button><button class="go" data-pdf>匯出 PDF</button></div>
 
@@ -229,7 +229,7 @@ const DAY='日一二三四五六';
 const fmtDate=d=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return'';const o=new Date(+m[1],m[2]-1,+m[3]);return`${+m[1]}年${+m[2]}月${+m[3]}日（星期${DAY[o.getDay()]}）`};
 let rawPage=false;
 /* 圖片框：全部畫在圖片外圍，不遮原圖 */
-const FR=['手繪框','色框','相角','細線'],frOf=r=>FR[r.fr]?r.fr:0;
+const FR=['手繪框','色框','相角','細線'],frOf=r=>FR[r.fr]?r.fr:0,HS=['編號','色帶','簡單'],hsOf=r=>HS[r.hs]?r.hs:0;
 const frame=(x,k,T,X,Y,W,H)=>{x.save();
  if(k===0){const g=5.5,a=X-g,b=Y-g,c=X+W+g,d=Y+H+g,m=(p,q,t)=>p+(q-p)*t;x.fillStyle=K;x.fill(new Path2D(ink([[a+1,b-4],[a-.6,m(b,d,.3)],[a+.8,m(b,d,.7)],[a-.4,d+3]],[1.4,3,2,2.6])+ink([[a-4,d-.4],[m(a,c,.35),d+.8],[m(a,c,.75),d-.6],[c+3,d+.4]],[1.6,2.6,3.2,1.8])+ink([[c-.4,d+4],[c+.7,m(b,d,.6)],[c-.7,m(b,d,.25)],[c+.4,b-3]],[1.5,3,2.1,2.5])+ink([[c+4,b+.6],[m(a,c,.6),b-.7],[m(a,c,.25),b+.7],[a-3,b-.4]],[1.6,3.1,2.2,2.4])))}
  else if(k===1){const g=8;x.fillStyle=T.c;x.beginPath();x.moveTo(X-g,Y-g+2);x.lineTo(X+W*.45,Y-g-1);x.lineTo(X+W+g,Y-g+1);x.lineTo(X+W+g-1,Y+H*.6);x.lineTo(X+W+g,Y+H+g-1);x.lineTo(X+W*.5,Y+H+g+1);x.lineTo(X-g+1,Y+H+g-1);x.lineTo(X-g-1,Y+H*.4);x.fill()}
@@ -250,6 +250,8 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
  if((r.ask||'').trim()){const L=md(r.ask.trim(),CW-44,F(z,1)),h=L.length*lh+cl+34;if(h<BOT-M){if(h>room())np();const Y=y;op(x=>{x.fillStyle=T.p;x.beginPath();x.moveTo(M,Y+4);x.lineTo(M+CW*.4,Y);x.lineTo(M+CW,Y+3);x.lineTo(M+CW-3,Y+h);x.lineTo(M+CW*.55,Y+h-3);x.lineTo(M+2,Y+h);x.fill()});txt(['想請示'],M+22,Y+12,F(cz,1),T.t,cl);txt(L,M+22,Y+16+cl,F(z,1),K,lh);y+=h+28}else{flow(md(r.ask.trim(),CW,F(z,1)),M,F(z,1),K,lh);y+=24}}
  /* 圖號用粗體 */
  const capT=(L,X,Y,f,c,h)=>{op(x=>{x.textBaseline='middle';x.fillStyle=c;x.font=f;L.forEach((s,i)=>{const m=!i&&/^圖\d+/.exec(s);if(!m)return x.fillText(s,X,Y+h*(i+.5));const w=x.measureText(m[0]).width;x.fillText(s.slice(m[0].length),X+w,Y+h*.5);x.fillStyle=K;x.font=f.replace(/^400/,'700');x.fillText(m[0],X,Y+h*.5);x.fillStyle=c;x.font=f})})};
+ /* 主題：0 編號加分隔線（只有一個主題時不編號），1 色帶，2 簡單 */
+ let tn0=0,done=0;const hk=hsOf(r)===0&&r.secs.filter(s=>(s.head||'').trim()).length<2?2:hsOf(r);
  let no=0;const fresh=pages.length===1?hh+30:-1;
  r.secs.forEach((s,si)=>{const ims=s.imgs.filter(i=>pics.has(i.id)),body=(s.text||'').trim(),hd=(s.head||'').trim();if(!ims.length&&!body&&!hd)return;
   const nums=ims.map(()=>++no),caps=ims.map((im,i)=>`圖${nums[i]}${im.cap.trim()?'　'+im.cap.trim():''}`);
@@ -258,9 +260,12 @@ const layout=r=>{const T=TH[r.th]||TH[0],fs=fsOf(r),tfs=fs<=1.1?fs:fs<=1.2?1.1:1
   const port=ims.map(i=>ratio(i)>1.15);
   let lay=s.lay||'auto';if(lay==='auto')lay=ims.length===1&&port[0]&&fs<1.45&&body.length<260/Math.max(1,fs*fs/1.44)?'side':ims.length>1&&ims.some(i=>i.cap.trim().length>46)?'side':ims.length===1?1:port.filter(Boolean).length*2>ims.length?Math.min(2,ims.reduce((n,i)=>n+cut(i).length,0)):2;
   const sideNeed=()=>{const t=md(body,CW-394,F(z)).length*lh;return Math.max(Math.min(370*ratio(ims[0]),780)*.74,t<700?t+wrap(caps[0],CW-394,F(z)).length*lh+14:0)};
-  const hx=10+22*fs,hl=hd?wrap(hd,CW-hx,FK(28*fs)):[],hh=hl.length*38*fs;
-  const bh=body?md(body,CW,F(z)).length*lh:0,keep=!ims.length?Math.min(bh,lh*2)+10:lay==='side'&&ims.length===1?sideNeed():bh>lh*10?lh*4:bh+(port[0]?330:220);if(room()<hh+keep&&y>M&&!(y===fresh&&lay!=='side'&&room()>hh+lh*3))np();
-  if(hd){const Y=y;op(x=>{x.fillStyle=T.c;x.beginPath();const q=19*fs;x.moveTo(M+1,Y+hh/hl.length/2-q*.45);x.lineTo(M+q*.6,Y+hh/hl.length/2-q*.6);x.lineTo(M+q*1.15,Y+hh/hl.length/2-q*.2);x.lineTo(M+q,Y+hh/hl.length/2+q*.5);x.lineTo(M+q*.2,Y+hh/hl.length/2+q*.55);x.fill()});txt(hl,M+hx,y,FK(28*fs),K,38*fs);y+=hh+8}
+  const nu=hd?String(++tn0):'';mc.font=FK(38*fs);const hx=hk===0?Math.max(22*fs,mc.measureText(nu).width)+14:hk===1?24:10+22*fs,hl=hd?wrap(hd,CW-hx-(hk===1?12:0),FK(28*fs)):[],hp=hd&&hk===1?7:0,hh=hl.length*38*fs+hp*2,dv=hk===0&&hd&&done?26:0;done=1;
+  const bh=body?md(body,CW,F(z)).length*lh:0,keep=!ims.length?Math.min(bh,lh*2)+24:lay==='side'&&ims.length===1?sideNeed():bh>lh*10?lh*4:bh+(port[0]?330:220);if(room()<hh+keep+dv&&y>M&&!(y===fresh&&lay!=='side'&&room()>hh+lh*3))np();
+  if(dv&&y>M){const Y=y+2;op(x=>{x.fillStyle=K;x.fill(new Path2D(ink([[M,Y+3],[M+CW*.22,Y],[M+CW*.46,Y+4],[M+CW*.74,Y],[M+CW,Y+3]],[1,2.4,1.5,2.4,1])))});y+=dv}
+  if(hd){const Y=y;if(hk===0)op(x=>{x.fillStyle=T.t;x.font=FK(38*fs);x.textBaseline='middle';x.fillText(nu,M,Y+19*fs)});
+   else if(hk===1)op(x=>{x.save();x.globalAlpha=.5;x.fillStyle=T.c;x.fillRect(M,Y,CW,hh);x.restore();x.fillStyle=T.t;x.fillRect(M,Y,7,hh)});
+   else op(x=>{x.fillStyle=T.c;x.beginPath();const q=19*fs;x.moveTo(M+1,Y+hh/hl.length/2-q*.45);x.lineTo(M+q*.6,Y+hh/hl.length/2-q*.6);x.lineTo(M+q*1.15,Y+hh/hl.length/2-q*.2);x.lineTo(M+q,Y+hh/hl.length/2+q*.5);x.lineTo(M+q*.2,Y+hh/hl.length/2+q*.55);x.fill()});txt(hl,M+hx,y+hp,FK(28*fs),K,38*fs);y+=hh+(hk===1?14:8)}
   const fk=frOf(r),pic=(im,b,X,Y,W,H)=>{if(fk<3){const k=(W-8)/W;X+=4;Y+=H*(1-k)/2;W-=8;H*=k;op(x=>frame(x,fk,T,X,Y,W,H))}const g=pages[pages.length-1];(g.pics=g.pics||[]).push({im,b,X,Y,W,H});op(x=>{if(rawPage)return;x.save();x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.clip();drawImg(x,im,b,X,Y,W,H);x.restore();x.strokeStyle='#14141333';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.stroke()})};
   if(lay==='side'&&ims.length&&!(ims.length===1&&cut(ims[0]).length>1)){
    const one=ims.length===1,iw0=one?370:320,tx=M+iw0+24,tw=CW-iw0-24;
@@ -328,8 +333,9 @@ const changed=()=>{dirty=1;if(cfg)st('等待同步');if(R.sample){/* 範例照�
 const preview=()=>{clearTimeout(pT);pT=setTimeout(async()=>{const me=++pvN;await fonts(R);if(me!==pvN)return;const P=layout(R),h=$('pages'),k=Math.min(1.6,Math.max(1,(devicePixelRatio||1)*.75))*(P.length>16?.6:1);while(h.children.length>P.length)h.lastChild.remove();P.forEach((p,i)=>{const c=h.children[i]||h.appendChild(el('canvas'));c.setAttribute('role','img');c.setAttribute('aria-label',`第 ${i+1} 頁預覽`);paint(c,p,k)});$('cnt').textContent=`預覽，共 ${P.length} 頁`},220)};
 const newSec=()=>({id:uid(),head:'',text:'',imgs:[],lay:'auto'});
 let FK0=0;try{FK0=+localStorage.getItem('crb-fr')||0}catch(e){}
+let HS0=0;try{HS0=+localStorage.getItem('crb-hs')||0}catch(e){}
 let FZ=1;try{FZ=+localStorage.getItem('crb-fz')||1}catch(e){}
-const blank=()=>{let f='';try{f=localStorage.getItem('crb-from')||''}catch(e){}return{id:uid(),title:'',to:'師父',from:f,date:today(),ask:'',th:0,fs:1,fz:FZ,fr:FK0,...(PAPER?{paper:PAPER}:{}),secs:[newSec()]}};
+const blank=()=>{let f='';try{f=localStorage.getItem('crb-from')||''}catch(e){}return{id:uid(),title:'',to:'師父',from:f,date:today(),ask:'',th:0,fs:1,fz:FZ,fr:FK0,hs:HS0,...(PAPER?{paper:PAPER}:{}),secs:[newSec()]}};
 const openR=async r=>{const need=imgIds(r).filter(i=>!pics.has(i));if(need.length>3)toast('正在讀取照片…',0);for(let i=0;i<need.length;i+=5)await Promise.all(need.slice(i,i+5).map(load));if(need.length>3)$('toast').hidden=true;const miss=need.filter(i=>!pics.has(i)).length;if(miss)toast(`有 ${miss} 張照片還沒下載，連上網絡後再打開這份報告`,6000);R=r;dirty=0;hist=[];$('undo').disabled=true;render()};
 
 /* ---------- 編輯介面 ---------- */
@@ -338,6 +344,7 @@ $('title').placeholder='例如：與場地聯絡的進度';
 TH.forEach((t,i)=>$('sw').append(el('button',{hidden:i===6,title:t.n,'aria-label':t.n,style:'background:'+t.c+';order:'+(i===0?-2:i===8?-1:0),onclick(){snap();R.th=i;head();changed()}})));
 qa('[data-fs]').forEach(b=>b.onclick=()=>setFz(+b.dataset.fs));
 const setFz=v=>{v=Math.round(Math.min(1.8,Math.max(.8,v))*10)/10;if(v===fsOf(R))return;snap();R.fz=FZ=v;try{localStorage.setItem('crb-fz',v)}catch(e){}head();changed()};
+HS.forEach((n,i)=>$('hss').append(el('button',{textContent:n,onclick(){if(i===hsOf(R))return;snap();R.hs=HS0=i;try{localStorage.setItem('crb-hs',i)}catch(e){}head();changed()}})));
 FR.forEach((n,i)=>$('frs').append(el('button',{textContent:n,onclick(){if(i===frOf(R))return;snap();R.fr=FK0=i;try{localStorage.setItem('crb-fr',i)}catch(e){}head();changed()}})));
 $('fzD').onclick=()=>setFz(fsOf(R)-.1);$('fzU').onclick=()=>setFz(fsOf(R)+.1);
 const sumT=()=>$('sum').textContent=[R.to&&'呈 '+R.to,R.from,fmtDate(R.date).replace(/^\d+年/,'').replace(/（.*/,''),R.ask?.trim()?'有請示':'加請示'].filter(Boolean).join('，');$('info').open=innerWidth>860;
@@ -356,7 +363,7 @@ const setPaper=p=>{snap();PAPER=R.paper={...paperOf(R),...p,at:Date.now()};try{l
 const lpU=()=>{const p=paperOf(R),f=pics.get(p.icon),c=$('lpC');$('lpOn').setAttribute('aria-pressed',!!p.on);$('lpL').hidden=!p.on;c.hidden=!f;$('lpT').textContent=f?'換頭像':'選頭像';if(f){const x=c.getContext('2d'),W=f.naturalWidth>f.naturalHeight*1.4?f.naturalWidth/2:f.naturalWidth,k=72/Math.max(W,f.naturalHeight);x.clearRect(0,0,72,72);x.drawImage(f,0,0,W,f.naturalHeight,36-W*k/2,72-f.naturalHeight*k,W*k,f.naturalHeight*k)}};
 $('lpOn').onclick=()=>setPaper({on:!paperOf(R).on});
 $('lpI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await importImg(f);setPaper({on:true,icon:m.id});toast('已換上新頭像')}catch(x){toast('這張圖片打不開')}};
-const head=()=>{sumT();[...$('frs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frOf(R)));{const f=fsOf(R);$('fzV').textContent=Math.round(f*100)+'%';$('fzD').disabled=f<=.8;$('fzU').disabled=f>=1.8}if(!R.sample)keepPaper(R.paper);lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th===6?0:R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===fsOf(R)));$('tip').hidden=!R.sample};
+const head=()=>{sumT();[...$('hss').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===hsOf(R)));[...$('frs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frOf(R)));{const f=fsOf(R);$('fzV').textContent=Math.round(f*100)+'%';$('fzD').disabled=f<=.8;$('fzU').disabled=f>=1.8}if(!R.sample)keepPaper(R.paper);lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th===6?0:R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===fsOf(R)));$('tip').hidden=!R.sample};
 const addFiles=async(s,files)=>{const f=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''));if(!f.length)return;const me=R;snap();let bad=0,n=0;for(const x of f){toast(`正在加入 ${++n} / ${f.length}`,0);try{const im=await importImg(x);s.imgs.push(im);if(me===R){changed();flush()}}catch(e){bad++}}if(me!==R)return;toast(bad?`有 ${bad} 張圖片打不開，其餘已加入`:`已加入 ${f.length} 張照片`);secs();changed()};
 const mvA=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];secs();changed()};
 const thumb=(im,c=el('canvas'))=>{const b=box(im),a=ratio(im),H=Math.min(340,260*a),W=H/a;c.width=Math.max(20,W);c.height=H;drawImg(c.getContext('2d'),im,b,0,0,c.width,c.height);return c};
