@@ -213,7 +213,9 @@ const ratio=(im,s=box(im))=>{const p=pics.get(im.id);return p?(s.h*p.naturalHeig
 const PW=794,PH=1123,M=42,CW=PW-2*M;let BOT=PH-64;
 /* 專屬信紙：on 開關、icon 頭像圖片（只存在你的裝置和雲端，不在程式裡） */
 let PAPER=null;try{PAPER=JSON.parse(localStorage.getItem('crb-paper')||'null')}catch(e){}
-const paperOf=r=>r.paper||PAPER||{},imgIds=r=>[...r.secs.flatMap(s=>s.imgs.map(i=>i.id)),...[paperOf(r).icon].filter(Boolean)];
+/* 報告自己沒有頭像時，用最近選過的那個 */
+const paperOf=r=>r.paper?{...r.paper,icon:r.paper.icon||PAPER?.icon}:PAPER||{},
+ keepPaper=p=>{if(!p?.icon||PAPER?.icon&&!((p.at||0)>(PAPER.at||0)))return false;PAPER=p;try{localStorage.setItem('crb-paper',JSON.stringify(p))}catch(e){}return true},imgIds=r=>[...r.secs.flatMap(s=>s.imgs.map(i=>i.id)),...[paperOf(r).icon].filter(Boolean)];
 const mc=el('canvas').getContext('2d');
 const F=(z,b)=>`${b?700:400} ${z}px "Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif`,FK=z=>`700 ${z}px "LXGW WenKai TC","Noto Serif TC",serif`;
 const NOS='，。、；：？！）」』】》…,.;:?!)%”’';
@@ -341,11 +343,11 @@ const sumS=o=>{R.sum={...R.sum,...o};changed()};
 for(const k of['sumT','sumN'])$(k).addEventListener('focus',()=>R&&snap());
 $('sumT').oninput=e=>sumS({text:e.target.value});$('sumN').oninput=e=>{const v=parseInt(e.target.value,10);sumS({n:v>=0?Math.min(v,99999):null})};$('sumN').onblur=()=>sumU();
 $('sumA').onclick=()=>{snap();sumS({n:null})};$('sumO').onchange=e=>{snap();sumS({on:e.target.checked})};
-const setPaper=p=>{snap();PAPER=R.paper={...paperOf(R),...p};try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}lpU();changed()};
+const setPaper=p=>{snap();PAPER=R.paper={...paperOf(R),...p,at:Date.now()};try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}lpU();changed()};
 const lpU=()=>{const p=paperOf(R),f=pics.get(p.icon),c=$('lpC');$('lpOn').setAttribute('aria-pressed',!!p.on);$('lpL').hidden=!p.on;c.hidden=!f;$('lpT').textContent=f?'換頭像':'選頭像';if(f){const x=c.getContext('2d'),W=f.naturalWidth>f.naturalHeight*1.4?f.naturalWidth/2:f.naturalWidth,k=72/Math.max(W,f.naturalHeight);x.clearRect(0,0,72,72);x.drawImage(f,0,0,W,f.naturalHeight,36-W*k/2,72-f.naturalHeight*k,W*k,f.naturalHeight*k)}};
 $('lpOn').onclick=()=>setPaper({on:!paperOf(R).on});
 $('lpI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await importImg(f);setPaper({on:true,icon:m.id});toast('已換上新頭像')}catch(x){toast('這張圖片打不開')}};
-const head=()=>{sumT();[...$('frs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frOf(R)));{const f=fsOf(R);$('fzV').textContent=Math.round(f*100)+'%';$('fzD').disabled=f<=.8;$('fzU').disabled=f>=1.8}if(R.paper&&!R.sample){PAPER=R.paper;try{localStorage.setItem('crb-paper',JSON.stringify(PAPER))}catch(e){}}lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===fsOf(R)));$('tip').hidden=!R.sample};
+const head=()=>{sumT();[...$('frs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frOf(R)));{const f=fsOf(R);$('fzV').textContent=Math.round(f*100)+'%';$('fzD').disabled=f<=.8;$('fzU').disabled=f>=1.8}if(!R.sample)keepPaper(R.paper);lpU();$('sumT').value=R.sum?.text||'';sumU();for(const k of['title','to','from','date','ask'])$(k).value=R[k]||'';[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(R.th||0)));qa('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===fsOf(R)));$('tip').hidden=!R.sample};
 const addFiles=async(s,files)=>{const f=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''));if(!f.length)return;const me=R;snap();let bad=0,n=0;for(const x of f){toast(`正在加入 ${++n} / ${f.length}`,0);try{const im=await importImg(x);s.imgs.push(im);if(me===R){changed();flush()}}catch(e){bad++}}if(me!==R)return;toast(bad?`有 ${bad} 張圖片打不開，其餘已加入`:`已加入 ${f.length} 張截圖`);secs();changed()};
 const mvA=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];secs();changed()};
 const thumb=(im,c=el('canvas'))=>{const b=box(im),a=ratio(im),H=Math.min(340,260*a),W=H/a;c.width=Math.max(20,W);c.height=H;drawImg(c.getContext('2d'),im,b,0,0,c.width,c.height);return c};
@@ -539,6 +541,7 @@ const sync=async()=>{if(!cfg)return;if(sying){again=1;return}sying=1;clearTimeou
   else if(ed){const x=await push(l,e.rev);if(x.conflict)again=1}}
  for(const r of await all())if(!on.has(r.id)&&!empty(r)){const x=await push(r,0);if(x.conflict)again=1}
  if(R?.sample){const r=(await all()).filter(x=>!x.sample).sort((a,b)=>b.at-a.at)[0];if(r){const o=R.id;await openR(JSON.parse(JSON.stringify(r)));await del('reports',o)}}
+ if(!PAPER?.icon){const q=(await all()).filter(x=>x.paper?.icon).sort((a,b)=>b.at-a.at)[0];if(q&&keepPaper({...q.paper,on:true})&&R){await load(PAPER.icon);lpU();render()}}
  st('已同步');$('sInfo').textContent='最後同步：'+new Date().toLocaleTimeString('zh-Hant',{hour:'2-digit',minute:'2-digit'})}
  catch(e){const m=e.message;st(m==='auth'?'密碼錯誤':navigator.onLine?'同步未完成':'離線');$('sInfo').textContent=m==='auth'?'密碼不對，請按「在這部裝置中斷連線」後重新輸入。':'暫時連不上後台。你的修改已存在這部裝置，連上後會自動補傳。'}
  sying=0;if(again){again=0;later()}};
